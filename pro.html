@@ -1719,7 +1719,7 @@ function mapSessions(mid,ss){const now=new Date();let y=now.getFullYear(),nM=nul
  for(let i=0;i<out.length;i++){if(!out[i].date)out[i].date=last||today();last=out[i].date}
  return out}
 async function fetchLogs(mid){const j=await api('pro_logs',{member:mid});logs[mid]=mapSessions(mid,j.sessions||[])}
-function pinGate(msg){let g=$('#pinGate');if(!g){g=document.createElement('div');g.id='pinGate';document.body.appendChild(g)}
+function pinGate(msg){let g=$('#pinGate');if(!g){g=document.createElement('div');g.id='pinGate';document.body.appendChild(g)}if(!g.innerHTML)g.innerHTML='<div class="pinbox"><div class="logo">B</div><h1>Body Spectrum Pro</h1><p>연결 중…</p></div>';
  api('pro_status').catch(()=>({hasPin:true})).then(st=>{const make=!st.hasPin;
   g.innerHTML=`<form class="pinbox" id="pinForm" autocomplete="off"><div class="logo">B</div><h1>Body Spectrum Pro</h1><p>${make?'처음이에요. 이 앱에서 쓸 PIN(숫자 6~8자리)을 만들어 주세요. 회원 기록을 지키는 열쇠예요.':'PIN을 입력해 주세요'}</p>
   <input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" aria-label="PIN" required>${make?'<input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN 한 번 더" aria-label="PIN 확인" required>':''}
