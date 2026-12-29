@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body Spectrum Pro</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light;--ink:#141414;--sub:#5c5c5c;--mute:#8a8a8a;--line:#e8e8e8;--bg:#f4f5f4;--card:#fff;--dark:#121212;--dark2:#1e1e1e;--dark3:#2a2a2a;--mint:#00d4aa;--mintd:#00785f;--mintbg:#e6faf5;--warn:#f59e0b;--warnd:#9a5b00;--warnbg:#fff1dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+h1,h2,h3{margin:0}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rpew{position:relative}
+.rpe1{width:100%;height:40px;border:1px solid transparent;border-radius:8px;background:#f7f7f7;font-size:15px;font-weight:700;color:var(--mute)}
+.rpe1.on{background:var(--ink);color:#fff}
+.rpe1.over{background:#d92d20;color:#fff}
+.rpem{position:absolute;right:0;top:46px;z-index:40;width:168px;background:#fff;border:1px solid #e3e3e3;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:6px;display:flex;flex-direction:column;gap:4px}
+.rpem button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;border-radius:10px;background:transparent;padding:9px 12px;text-align:left}
+.rpem button b{font-size:16px}
+.rpem button span{font-size:12px;color:var(--sub)}
+.rpem button:hover,.rpem button.on{background:#f2f4f3}
+.rpem button.on b::after{content:' ✓';color:var(--mint)}
+.rpem .clr{font-size:13px;color:var(--sub);align-items:center}
+#pinGate{position:fixed;inset:0;z-index:100;background:#0f0f0f;display:flex;align-items:center;justify-content:center;padding:20px}
+.pinbox{width:min(380px,100%);background:#fff;border-radius:20px;padding:28px 24px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.pinbox .logo{width:44px;height:44px;border-radius:12px;background:var(--mint);color:#062;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.pinbox h1{font-size:20px}.pinbox p{margin:0;color:var(--sub);font-size:14px}
+.pinbox input{height:52px;border:1px solid #ddd;border-radius:12px;text-align:center;font-size:22px;letter-spacing:6px}
+.pinbox .err{min-height:20px;color:#b42318;font-size:13px}
+input.warn{outline:2px solid #f79009;outline-offset:-2px;background:#fffaeb}
+</style>
+</head>
+<body>
+<style>
+.app{display:flex;min-height:100vh}
+.side{width:248px;flex:none;background:var(--dark);color:#fff;padding:24px 18px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:15px;letter-spacing:.5px}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--mint);color:#121212;display:grid;place-items:center;font-weight:900}
+.mbox{background:var(--dark2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.mbox label{font-size:12px;color:#a3a3a3}
+.mrow{display:flex;gap:6px}
+.msel{flex:1;height:44px;border-radius:10px;border:1px solid #3a3a3a;background:#121212;color:#fff;padding:0 10px;font-size:16px;font-weight:700}
+.ibtn{width:44px;height:44px;border-radius:10px;border:1px solid #3a3a3a;background:transparent;color:#fff;font-size:20px;flex:none}
+.mmeta{font-size:13px;color:#a3a3a3}
+.pbar{height:6px;background:var(--dark3);border-radius:3px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--mint)}
+.steps{display:flex;flex-direction:column;gap:4px}
+.steps .cap{font-size:12px;color:#8a8a8a;margin-bottom:4px}
+.step{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:10px;border:0;background:transparent;color:#d4d4d4;font-size:15px;text-align:left;width:100%}
+.step b{width:22px;height:22px;border-radius:50%;border:1px solid #555;font-size:12px;display:grid;place-items:center;flex:none;font-weight:700}
+.step.done b{background:var(--dark3);border-color:var(--dark3);color:var(--mint)}
+.step.on{background:var(--mint);color:#121212;font-weight:700}
+.step.on b{background:#121212;color:var(--mint);border-color:#121212}
+.sgoal{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.sgoal .cap{font-size:12px;color:#8a8a8a}
+.gi{font-size:13px}
+.gi div:first-child{display:flex;justify-content:space-between;color:#d4d4d4}
+.gi div:first-child b{color:#fff}
+.freq{margin-left:auto;font-size:11px;font-weight:600;opacity:.65}
+.gblk{display:flex;flex-direction:column;gap:8px;background:var(--dark2);border-radius:12px;padding:12px}
+.gblk .cap{display:flex;justify-content:space-between;color:#d4d4d4;font-weight:700}
+.dd{font-size:11px;padding:1px 6px;border-radius:5px;background:var(--dark3);color:var(--mint)}
+.dd.due{background:var(--warn);color:#121212}
+.store{font-size:12px;color:#8a8a8a;display:flex;align-items:center;gap:6px}
+.store i{width:8px;height:8px;border-radius:50%;background:#555}
+.store.ok i{background:var(--mint)}
+.main{flex:1;padding:26px 30px 60px;display:flex;flex-direction:column;gap:18px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.kick{font-size:13px;color:var(--sub);font-weight:600}
+.head h1{font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.15;margin-top:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:46px;padding:0 16px;border-radius:12px;border:1px solid #d4d4d4;background:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.mint{background:var(--mint);color:#121212;border-color:var(--mint)}
+.btn.big{height:54px;font-size:16px;width:100%}
+.btn.sm{height:36px;font-size:13px;padding:0 12px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border-radius:16px;padding:20px}
+.card h2{font-size:17px;font-weight:800;margin-bottom:12px}
+.dcard{background:var(--dark);color:#fff;border-radius:16px;padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.app{flex-direction:column}.side{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;gap:12px;padding:14px}.side .brand{width:100%}.mbox{flex:1 1 260px}.steps{flex:1 1 260px}.sgoal{display:none}.main{padding:18px 14px 50px}}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:36px;padding:0 12px;border-radius:18px;border:1px solid #ddd;background:#fff;font-size:13px;font-weight:600;color:#4a4a4a}
+.chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.empty{text-align:center;padding:60px 20px;color:var(--sub)}
+.empty h2{color:var(--ink);font-size:22px;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#121212;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 8px 24px #0004;max-width:90vw}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:90;padding:16px}
+.mcard{background:#fff;border-radius:18px;padding:22px;width:min(440px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.mcard h2{font-size:19px;font-weight:800}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
+.field input,.field select{height:44px;border:1px solid #ddd;border-radius:10px;padding:0 12px;font-size:16px;color:var(--ink);background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 88px}
+.note{font-size:12px;color:var(--mute)}
+</style>
+
+<div class="app">
+  <nav class="side" aria-label="회원과 수업 흐름">
+    <div class="brand"><span class="logo">B</span>BODY SPECTRUM</div>
+    <div class="mbox">
+      <label for="msel">회원</label>
+      <div class="mrow"><select id="msel" class="msel"></select><button class="ibtn" id="addM" aria-label="새 회원 등록">＋</button></div>
+      <div class="mmeta" id="mmeta"></div>
+      <div class="pbar"><i id="mbar" style="width:0%"></i></div>
+    </div>
+    <div class="steps" id="steps">
+      <div class="cap">수업 흐름</div>
+      <button class="step" data-v="eval"><b>1</b>체력평가 <span class="freq">월 1회</span></button>
+      <button class="step" data-v="plan"><b>2</b>리포트 · 플랜</button>
+      <button class="step" data-v="log"><b>3</b>회원일지</button>
+      <button class="step" data-v="comp"><b>4</b>체성분 검사 <span class="freq">2주</span></button>
+      <button class="step" data-v="recheck"><b>5</b>변화 그래프</button>
+    </div>
+    <div class="sgoal" id="sgoal"></div>
+    <div class="store" id="store"><i></i><span>불러오는 중</span></div><button class="ibtn" id="lockBtn" aria-label="잠그기" title="잠그기" style="width:auto;padding:0 10px;font-size:13px">🔒 잠금</button>
+  </nav>
+  <main class="main" id="main">
+    <div class="empty"><h2>불러오는 중이에요</h2></div>
+  </main>
+</div>
+
+<style>
+.ev .card{display:flex;flex-direction:column;gap:16px}
+.sec{font-size:13px;color:var(--sub);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mg{display:grid;gap:8px}
+.mg4{grid-template-columns:repeat(4,minmax(0,1fr))}.mg3{grid-template-columns:repeat(3,minmax(0,1fr))}.mg5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:600px){.mg4,.mg5{grid-template-columns:repeat(2,minmax(0,1fr))}.mg3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mi{background:#f7f7f7;border-radius:10px;padding:8px 10px;font-size:12px;color:var(--sub);display:flex;flex-direction:column}
+.mi input,.mi select{border:0;background:transparent;font-size:18px;font-weight:700;color:var(--ink);padding:2px 0 0;width:100%;height:30px}
+.mi input::placeholder{color:#c4c4c4;font-weight:500}
+.mi .u{font-size:11px;color:var(--mute)}
+.seg select{font-size:15px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 10px;border-radius:10px;background:#f7f7f7}
+.ck input{width:20px;height:20px;flex:none;margin-top:1px}
+.acsm{font-size:13px;line-height:1.6;border-radius:10px;padding:10px 12px;white-space:pre-line}
+.acsm.safe{background:var(--mintbg);color:#05523f}.acsm.warn{background:var(--warnbg);color:#7a4a06}.acsm.danger{background:#fde8e8;color:#8a1c1c}
+.rm{font-size:12px;color:var(--sub);margin-top:6px}
+.rm b{font-size:15px;color:var(--mintd)}
+.res{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px}
+.score{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.score .n{font-size:64px;font-weight:900;line-height:1}
+.score .n small{font-size:18px;color:#a3a3a3;font-weight:500;margin-left:4px}
+.lv{padding:4px 10px;border-radius:6px;background:var(--mint);color:#121212;font-size:12px;font-weight:900}
+.bt{text-align:right;font-size:12px;color:#a3a3a3}.bt b{display:block;font-size:16px;color:#fff}
+.radar{width:100%;height:auto;display:block;max-height:280px}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.sw div{background:var(--dark2);border-radius:12px;padding:12px}
+.sw .t{font-size:12px;font-weight:700}.sw .h{font-size:15px;font-weight:700;margin-top:2px}.sw .d{font-size:12px;color:#a3a3a3;margin-top:2px}
+.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.goals div{border:1px solid #2e2e2e;border-radius:10px;padding:8px 10px;font-size:12px;color:#a3a3a3}
+.goals b{color:var(--mint);font-size:14px}
+.dir{background:var(--dark2);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.dir .t{font-size:13px;color:var(--mint);font-weight:700}
+.dir .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dir .g span{font-size:12px;color:#a3a3a3;display:block}.dir .g b{font-size:16px}
+.dir p{margin:0;font-size:13px;color:#d4d4d4;line-height:1.6}
+.goals.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){.goals.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.trs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.trs{grid-template-columns:minmax(0,1fr)}}
+.trc{border:1px solid var(--line);border-radius:12px;padding:12px}
+.trc .t{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub)}
+.trc .v{font-size:22px;font-weight:800;margin-top:2px}
+.trc svg{width:100%;height:auto;display:block;margin-top:4px}
+.cmpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cmpg div{background:var(--dark2);border-radius:10px;padding:10px;font-size:12px;color:#a3a3a3}
+.cmpg b{display:block;font-size:18px;color:#fff;margin-top:2px}
+.wait{color:#a3a3a3;font-size:14px;padding:30px 0;text-align:center}
+</style>
+
+<style>
+.pl .banner{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.pl .banner .n{font-size:42px;font-weight:900;line-height:1}
+.pl .banner .p{flex:1 1 220px}
+.pl .banner .p span{font-size:12px;color:var(--mint);font-weight:700}
+.pl .banner .p b{display:block;font-size:19px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{padding:6px 10px;border-radius:8px;background:var(--dark2);font-size:13px}
+.plg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.plg{grid-template-columns:minmax(0,1fr)}}
+.an{border-bottom:1px solid var(--line);padding:12px 0}
+.an:first-of-type{padding-top:0}
+.an .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.an p{margin:6px 0 0;font-size:14px;line-height:1.65;color:#3d3d3d}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.p1,.p2{background:var(--mintbg);color:var(--mintd)}.p3{background:#f0f0f0;color:#4a4a4a}.p4,.p5{background:var(--warnbg);color:var(--warnd)}
+.bt2{background:#f2fbf8;border-radius:12px;padding:14px;margin-top:14px}
+.bt2 b{color:var(--mintd);font-size:14px}.bt2 p{margin:6px 0 0;font-size:14px;line-height:1.65}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week div{border-radius:10px;padding:10px 4px;text-align:center;font-size:12px}
+.week b{display:block;font-size:13px;margin-top:2px}
+.wW{background:var(--dark);color:#fff}.wC{background:var(--mintbg);color:var(--mintd)}.wR{background:#f4f4f4;color:#6b6b6b}
+.sess{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}
+.stab{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.stab th{font-size:12px;color:var(--mute);font-weight:500;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.stab td{padding:8px 6px;border-bottom:1px solid #f2f2f2;vertical-align:top}
+.stab td:first-child{font-weight:600}
+.stab small{display:block;font-size:12px;color:var(--mute);font-weight:400;line-height:1.45;margin-top:2px}
+.stab .c{width:80px;color:#3d3d3d}.stab .s{width:92px;white-space:nowrap}.stab .r{width:54px;color:var(--sub)}
+.sess>div{border:1px solid var(--line);border-radius:12px;padding:12px}
+.sess .t{font-size:13px;font-weight:800;color:var(--mintd);margin-bottom:4px}
+.ex{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-top:1px solid #f2f2f2}
+.ex span:last-child{color:var(--sub);white-space:nowrap;font-size:13px}
+.ex small{display:block;font-size:12px;color:var(--mute)}
+.wk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.wk div{background:#f7f7f7;border-radius:10px;padding:10px;font-size:13px;line-height:1.5}
+.wk b{color:var(--mintd);font-size:12px;display:block}
+.notes{background:#fff7e6;border:1px solid #fcd9a0;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;color:#7a4a06;white-space:pre-line}
+.pls{display:flex;flex-direction:column;gap:18px}
+.pls h3{font-size:16px;font-weight:800;margin-bottom:10px}
+.pls p{margin:0;font-size:14px;line-height:1.7;color:#3d3d3d}
+</style>
+
+<style>
+.lg .strip{background:var(--dark);color:#fff;border-radius:12px;padding:12px 18px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;align-items:center}
+.lg .strip .k{color:var(--mint);font-weight:700}
+.lg .strip .m{color:#a3a3a3}
+.lgg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:1000px){.lgg{grid-template-columns:minmax(0,1fr)}}
+.hist{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.hist .chip{flex:none}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{font-size:12px;color:var(--sub);font-weight:500;text-align:left;padding:6px 4px}
+.tbl td{border-top:1px solid #eee;padding:6px 3px}
+.tbl .del{width:28px}
+.tbl input{width:100%;height:40px;border:1px solid transparent;border-radius:8px;padding:0 8px;font-size:16px;background:#f7f7f7}
+.tbl input:focus{border-color:var(--mint);background:#fff}
+.tbl .nm input{font-weight:700}
+.tbl input.over{background:var(--warnbg);color:var(--warnd);font-weight:800}
+.del{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#999;font-size:18px}
+.cond{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kp{display:flex;flex-direction:column;gap:12px}
+.kpi{display:flex;gap:8px;align-items:center}
+.kpi .n{width:24px;height:24px;border-radius:50%;background:var(--mint);font-size:12px;font-weight:900;display:grid;place-items:center;flex:none}
+.kpi input{flex:1;height:42px;border:1px solid #ddd;border-radius:10px;padding:0 10px;font-size:16px}
+.phr{display:flex;gap:6px;flex-wrap:wrap}
+.phr button{border:1px dashed #bbb;background:#fff;border-radius:16px;padding:6px 10px;font-size:13px;color:#3d3d3d;text-align:left}
+.overmsg{font-size:13px;color:var(--warnd);background:var(--warnbg);border-radius:10px;padding:8px 10px}
+</style>
+
+<style>
+.rc .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rc .big .a{font-size:22px;color:#8a8a8a;font-weight:700}
+.rc .big .b{font-size:60px;font-weight:900;line-height:1}
+.dlt{padding:3px 8px;border-radius:6px;background:var(--mintbg);color:var(--mintd);font-weight:800;font-size:13px;white-space:nowrap}
+.dlt.bad{background:var(--warnbg);color:var(--warnd)}
+.leg{display:flex;gap:16px;justify-content:center;font-size:13px;color:#d4d4d4}
+.leg span{display:flex;align-items:center;gap:6px}
+.gres{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+@media(max-width:600px){.gres{grid-template-columns:minmax(0,1fr)}}
+.gres>div{border:1px solid var(--line);border-radius:12px;padding:12px}
+.gres .t{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:var(--sub);gap:4px 6px}
+.gres b{display:block;font-size:19px;margin-top:6px}
+.gres small{font-size:12px;color:var(--mute)}
+.sum{background:var(--dark2);border-radius:12px;padding:14px;font-size:14px;line-height:1.65;color:#d4d4d4}
+.sum b{color:#fff}
+</style>
+
+<style>
+.shareM .mcard{width:min(520px,100%);background:#f4f5f4}
+.shot{width:420px;max-width:100%;margin:0 auto;background:#fff;color:#141414;font-family:Pretendard,'Apple SD Gothic Neo',sans-serif}
+.shot .top{background:#121212;color:#fff;padding:22px 22px 18px}
+.shot .tb{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#a3a3a3}
+.shot .tb b{display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;letter-spacing:.5px}
+.shot .lg2{width:26px;height:26px;border-radius:7px;background:#00d4aa;color:#121212;display:grid;place-items:center;font-weight:900;font-size:14px}
+.shot h3{font-size:23px;font-weight:900;margin-top:14px}
+.shot .bd{padding:18px 22px;display:flex;flex-direction:column;gap:16px}
+.shot .ft{padding:12px 22px 18px;font-size:12px;color:#6b6b6b;border-top:1px solid #eee;display:flex;justify-content:space-between;gap:8px}
+.shot .ln{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+.shot .ln span:last-child{color:#4a4a4a;white-space:nowrap}
+.shot .kb{background:#f2fbf8;border-radius:12px;padding:14px}
+.shot .kb .t{font-size:13px;font-weight:700;color:#00785f;margin-bottom:8px}
+.shot .kq{display:flex;gap:8px;font-size:14px;line-height:1.55;margin-bottom:6px}
+.shot .kq i{width:20px;height:20px;border-radius:50%;background:#121212;color:#fff;font-size:11px;font-style:normal;font-weight:700;display:grid;place-items:center;flex:none;margin-top:1px}
+.shot .c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shot .c3 div{background:#f7f7f7;border-radius:10px;padding:10px;font-size:12px;color:#5c5c5c}
+.shot .c3 b{display:block;font-size:15px;color:#141414}
+.shot .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shot .two div{border-radius:12px;padding:12px;font-size:14px;line-height:1.5}
+.shot .two .t{font-size:12px;font-weight:700;display:block;margin-bottom:4px}
+.shot .ed{border:1px solid #eee;border-radius:12px;padding:14px;font-size:14px;line-height:1.7}
+.shot .ed b{display:block;margin-bottom:4px}
+.shot [contenteditable]{outline:1px dashed #00d4aa;border-radius:6px;padding:2px 4px}
+.shot.cap [contenteditable]{outline:0}
+.shot .rh{font-size:15px;font-weight:800;margin:0 0 8px}
+.shot .ai{padding:8px 0;border-bottom:1px solid #eee;font-size:13px;line-height:1.6;color:#3d3d3d}
+.shot .ai b{display:flex;justify-content:space-between;font-size:14px;color:#141414;margin-bottom:2px}
+.shot .ai b span{font-size:11px;padding:1px 7px;border-radius:5px}
+.shot .wk7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.shot .wk7 div{border-radius:8px;padding:6px 2px;text-align:center;font-size:11px}
+.shot .wk7 b{display:block;font-size:11px}
+.shot .ss{border:1px solid #eee;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.shot .ss .t{font-size:13px;font-weight:800;color:#00785f;margin-bottom:4px}
+.shot .ss .ln{font-size:13px;padding:6px 0}
+.shot .tx{font-size:13px;line-height:1.7;color:#3d3d3d;white-space:pre-line}
+.shareM .hint{font-size:13px;color:var(--sub);line-height:1.6}
+</style>
+
+<div id="modal" class="modal hide" role="dialog" aria-modal="true"></div>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+function buildPlanFromData(ev) {
+  const age    = parseInt(ev.age) || 30;
+  const gender = ev.gender || '남';
+  const weight = parseFloat(ev.weight) || 70;
+  const lp1rm  = parseFloat(ev.legpress) || 0;
+  const bp1rm  = parseFloat(ev.bench) || 0;
+  const hr     = parseInt(ev.hr) || 70;
+  const stepHR = parseInt(ev.step) || 110;
+  const pu     = parseInt(ev.pushup) || 0;
+  const bf     = parseFloat(ev.bf) || 0;
+  const total  = parseInt(ev.totalScore) || 40;
+  const lvIdx  = Math.min(Math.floor(total / 20.01), 4);
+
+  // ── Karvonen 공식 목표심박수 (안정시 심박수 반영) ──
+  const hrMax  = 220 - age;
+  const hrRest = hr || 70;
+  function tHR(lo, hi) {
+    return Math.round(hrRest + (hrMax - hrRest) * lo) + '~' + Math.round(hrRest + (hrMax - hrRest) * hi) + 'bpm';
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // 약점 정밀 분석 (5개 항목 × 3단계 등급)
+  // ══════════════════════════════════════════════════════════
+  const lRatio = weight > 0 ? lp1rm / weight : 0;
+  const uRatio = weight > 0 ? bp1rm / weight : 0;
+
+  // 각 항목 등급: 'strong' / 'normal' / 'weak'
+  function gradeLower(r, g) {
+    if(g==='남') return r>=2.2?'strong':r>=1.8?'normal':'weak';
+    return r>=1.6?'strong':r>=1.2?'normal':'weak';
+  }
+  function gradeUpper(r, g) {
+    if(g==='남') return r>=1.0?'strong':r>=0.8?'normal':'weak';
+    return r>=0.6?'strong':r>=0.5?'normal':'weak';
+  }
+  function gradeCardio(h) {
+    return h<=0?'normal': h<=100?'strong':h<=115?'normal':'weak';
+  }
+  function gradeEndur(p, g) {
+    if(g==='남') return p>=30?'strong':p>=17?'normal':'weak';
+    return p>=21?'strong':p>=13?'normal':'weak';
+  }
+  function gradeBF(b, g) {
+    if(g==='남') return b<=15?'normal':b<=20?'normal':'weak';
+    return b<=23?'normal':b<=28?'normal':'weak';
+  }
+
+  const gL = gradeLower(lRatio, gender);   // 하체 근력
+  const gU = gradeUpper(uRatio, gender);   // 상체 근력
+  const gC = gradeCardio(stepHR);          // 심폐
+  const gE = gradeEndur(pu, gender);       // 근지구력
+  const gB = gradeBF(bf, gender);          // 체지방
+
+  const weakLower  = gL === 'weak';
+  const weakUpper  = gU === 'weak';
+  const weakCardio = gC === 'weak';
+  const weakEndur  = gE === 'weak';
+  const strongLower= gL === 'strong';
+  const strongUpper= gU === 'strong';
+
+  // ── 체성분 플래그 ──
+  const bfStdPlan  = gender==='남' ? {good:15, high:25} : {good:22, high:33};
+  const bmi        = weight>0 && ev.height>0 ? parseFloat((weight/((ev.height/100)**2)).toFixed(1)) : parseFloat(ev.bmi)||0;
+  const isSkinnyFat  = bf>0 && bmi>0 && bmi<23  && bf>bfStdPlan.high;   // 마른비만
+  const isObeseHighBF= bf>0 && bmi>0 && bmi>=25 && bf>bfStdPlan.high;   // 비만+고체지방
+  const isMuscular   = bf>0 && bmi>0 && bmi>=23 && bf<=bfStdPlan.good;  // 근육형
+
+  // ── 패턴 분류 ──
+  let pattern = 'balanced';
+  let patternLabel = '';
+  let patternNote = '';
+
+  if (weakLower && !weakUpper) {
+    pattern = 'weak_lower';
+    patternLabel = '🦵 하체 집중 강화 타입';
+    patternNote = '상체는 유지, 하체를 주 2회 이상 집중 훈련합니다.';
+  } else if (weakUpper && !weakLower) {
+    pattern = 'weak_upper';
+    patternLabel = '💪 상체 집중 강화 타입';
+    patternNote = '하체는 유지, 상체 밀기·당기기를 추가로 보강합니다.';
+  } else if (weakLower && weakUpper) {
+    pattern = 'weak_both';
+    patternLabel = '⚠️ 전신 근력 강화 타입';
+    patternNote = '상하체 모두 기초 근력이 필요합니다. 전신 운동으로 시작합니다.';
+  } else if (weakCardio && !weakLower && !weakUpper) {
+    pattern = 'weak_cardio';
+    patternLabel = '❤️ 심폐 집중 개선 타입';
+    patternNote = '근력은 좋으나 심폐 회복력이 낮습니다. 유산소 빈도·강도를 높입니다.';
+  } else if (weakEndur && !weakCardio && !weakLower) {
+    pattern = 'weak_endur';
+    patternLabel = '🔋 근지구력 강화 타입';
+    patternNote = '최대 근력은 있으나 지속력이 부족합니다. 고반복·서킷 방식을 적용합니다.';
+  } else if (weakCardio && weakEndur) {
+    pattern = 'weak_cardio_endur';
+    patternLabel = '🏃 심폐+지구력 복합 개선 타입';
+    patternNote = '심폐 기능과 근지구력을 동시에 개선합니다. 유산소 중심으로 설계합니다.';
+  } else if (strongLower && weakUpper) {
+    pattern = 'strong_lower_weak_upper';
+    patternLabel = '🦾 상체 불균형 교정 타입';
+    patternNote = '하체 근력은 우수하나 상체가 약합니다. 상체 볼륨을 집중 증가합니다.';
+  } else if (strongUpper && weakLower) {
+    pattern = 'strong_upper_weak_lower';
+    patternLabel = '🦵 하체 불균형 교정 타입';
+    patternNote = '상체 근력은 우수하나 하체가 약합니다. 하체 세션을 주 2회 이상 확보합니다.';
+  } else if (!weakLower && !weakUpper && weakCardio) {
+    pattern = 'strength_no_cardio';
+    patternLabel = '💪❤️ 근력 우수 / 심폐 보강 타입';
+    patternNote = '근력 훈련을 유지하면서 심폐 능력을 집중 개선합니다.';
+  } else if (isSkinnyFat) {
+    pattern = 'skinny_fat';
+    patternLabel = '⚡ 마른비만 교정 타입';
+    patternNote = 'BMI는 정상이지만 체지방이 높고 근육이 부족합니다. 근력 운동을 우선하고 유산소를 병행합니다.';
+  } else if (isObeseHighBF) {
+    pattern = 'obese_highbf';
+    patternLabel = '🔥 체지방 집중 감소 타입';
+    patternNote = '체중과 체지방 모두 높습니다. 저강도 유산소부터 시작해 점진적으로 강도를 높입니다.';
+  } else if (isMuscular) {
+    pattern = 'muscular';
+    patternLabel = '💎 근육형 체형 유지 타입';
+    patternNote = 'BMI는 높지만 체지방이 낮은 근육형 체형입니다. 근력 유지 위주로 설계합니다.';
+  } else {
+    pattern = 'balanced';
+    patternLabel = '✅ 균형 발전 타입';
+    patternNote = '전반적으로 균형 잡힌 체력입니다. 레벨에 맞게 전체적으로 강도를 높입니다.';
+  }
+
+  // ── 패턴별 유산소 처방 커스터마이징 ──
+  function getCardioRx() {
+    const base = {
+      frequency: '주 ' + cfg.cDays + '회',
+      type: cfg.cardioType,
+      zone: cfg.zone,
+      targetHR: cfg.zHR,
+      duration: cfg.cMin + '분',
+      structure: lvIdx <= 3
+        ? '준비운동 5분 → 본운동 ' + cfg.cMin + '분 → 정리운동 5분'
+        : '준비운동 5분 → 인터벌 (고강도 1분 + 저강도 1분 반복) ' + (cfg.cMin-10) + '분 → 정리 5분',
+      intensity_note: cfg.note
+    };
+    // 심폐 약점: 유산소 빈도+시간 증가, 인터벌 추가
+    if (pattern === 'weak_cardio' || pattern === 'weak_cardio_endur' || pattern === 'strength_no_cardio') {
+      return { ...base,
+        frequency: '주 ' + Math.min(cfg.cDays+1, 5) + '회 (심폐 집중)',
+        duration: (cfg.cMin+10) + '분',
+        type: '트레드밀 인터벌 또는 사이클 인터벌',
+        structure: '준비 5분 → 인터벌 (고강도 1분+저강도 1.5분) × ' + Math.round((cfg.cMin)/2.5) + '세트 → 정리 5분',
+        intensity_note: '심폐 회복력 향상이 우선 목표. 운동 후 1분 심박수를 매번 기록하세요.'
+      };
+    }
+    // 근지구력 약점: 서킷 유산소 추가
+    if (pattern === 'weak_endur') {
+      return { ...base,
+        type: cfg.cardioType + ' + 근지구력 서킷',
+        structure: '준비 5분 → 유산소 ' + Math.round(cfg.cMin*0.6) + '분 → 서킷(푸시업+스쿼트+플랭크 각 20회 × 3라운드) → 정리 5분',
+        intensity_note: '유산소 후 체중운동 서킷으로 근지구력을 함께 강화합니다.'
+      };
+    }
+    // 마른비만: 유산소 빈도 늘리고 근력 병행 강조
+    if (pattern === 'skinny_fat') {
+      return { ...base,
+        frequency: '주 ' + Math.min(cfg.cDays+1, 5) + '회',
+        duration: (cfg.cMin+5) + '분',
+        type: '중강도 유산소 (트레드밀 속보 or 사이클) + 근력 병행',
+        structure: '준비 5분 → 중강도 유산소 ' + cfg.cMin + '분 → 정리 5분 (근력 세션과 같은 날 병행)',
+        intensity_note: '체지방 감소와 근육 증가를 동시에 목표. 유산소 강도는 최대심박수 60~70% 유지.'
+      };
+    }
+    // 비만+고체지방: 저강도 유산소 우선, 시간 증가
+    if (pattern === 'obese_highbf') {
+      return { ...base,
+        frequency: '주 ' + Math.min(cfg.cDays+2, 5) + '회 (체지방 집중)',
+        duration: (cfg.cMin+15) + '분',
+        type: '저강도 유산소 (걷기, 실내자전거, 수중운동)',
+        structure: '준비 5분 → 저강도 유산소 ' + (cfg.cMin+10) + '분 → 정리 5분',
+        intensity_note: '관절 부담 최소화. 최대심박수 50~60% 저강도로 시작해 매주 5분씩 늘려가세요.'
+      };
+    }
+    // 근육형: 유산소 최소화, 근력 유지 위주
+    if (pattern === 'muscular') {
+      return { ...base,
+        frequency: '주 2회 (유지)',
+        duration: Math.max(cfg.cMin-10, 20) + '분',
+        type: '저~중강도 유산소 (사이클, 로잉머신)',
+        structure: '준비 5분 → 중강도 유산소 ' + Math.max(cfg.cMin-10, 20) + '분 → 정리 5분',
+        intensity_note: '근육 손실 방지를 위해 유산소 과다는 피하세요. 근력 세션에 집중하는 것이 우선입니다.'
+      };
+    }
+    return base;
+  }
+
+  // ── 패턴별 스케줄 커스터마이징 ──
+  function getSchedule() {
+    const base = [
+      { '월':'웨이트','화':'유산소','수':'휴식','목':'웨이트','금':'유산소','토':'유산소','일':'휴식' },
+      { '월':'웨이트','화':'유산소','수':'웨이트','목':'유산소','금':'웨이트','토':'유산소','일':'휴식' },
+      { '월':'웨이트','화':'유산소','수':'웨이트','목':'유산소','금':'웨이트','토':'유산소','일':'휴식' },
+      { '월':'웨이트','화':'유산소','수':'웨이트','목':'웨이트','금':'유산소','토':'웨이트','일':'유산소' },
+      { '월':'웨이트','화':'유산소','수':'웨이트','목':'웨이트','금':'유산소','토':'웨이트','일':'유산소' },
+    ][lvIdx];
+
+    // 심폐 약점: 유산소 세션 1회 추가
+    if (pattern === 'weak_cardio' || pattern === 'strength_no_cardio') {
+      if(lvIdx <= 1) return { '월':'웨이트','화':'유산소','수':'유산소','목':'웨이트','금':'유산소','토':'유산소','일':'휴식' };
+      if(lvIdx === 2) return { '월':'웨이트','화':'유산소','수':'웨이트','목':'유산소','금':'웨이트','토':'유산소','일':'유산소' };
+    }
+    // 하체 약점 (주 4회): 하체 세션 추가
+    if ((pattern === 'weak_lower' || pattern === 'strong_upper_weak_lower') && lvIdx >= 3) {
+      return { '월':'하체','화':'상체','수':'유산소','목':'하체','금':'상체','토':'하체+코어','일':'휴식' };
+    }
+    // 상체 약점 (주 4회): 상체 세션 추가
+    if ((pattern === 'weak_upper' || pattern === 'strong_lower_weak_upper') && lvIdx >= 3) {
+      return { '월':'상체A','화':'하체','수':'유산소','목':'상체B','금':'하체','토':'상체+유산소','일':'휴식' };
+    }
+    // 마른비만: 근력+유산소 병행, 유산소 빈도 증가
+    if (pattern === 'skinny_fat') {
+      if(lvIdx <= 1) return { '월':'웨이트','화':'유산소','수':'유산소','목':'웨이트','금':'유산소','토':'유산소','일':'휴식' };
+      return { '월':'웨이트','화':'유산소','수':'웨이트','목':'유산소','금':'웨이트','토':'유산소','일':'휴식' };
+    }
+    // 비만+고체지방: 유산소 빈도 최대화
+    if (pattern === 'obese_highbf') {
+      if(lvIdx <= 1) return { '월':'유산소','화':'웨이트','수':'유산소','목':'유산소','금':'웨이트','토':'유산소','일':'휴식' };
+      return { '월':'웨이트','화':'유산소','수':'유산소','목':'웨이트','금':'유산소','토':'유산소','일':'휴식' };
+    }
+    // 근육형: 유산소 최소, 근력 중심
+    if (pattern === 'muscular') {
+      if(lvIdx <= 1) return { '월':'웨이트','화':'휴식','수':'유산소','목':'웨이트','금':'휴식','토':'유산소','일':'휴식' };
+      if(lvIdx === 2) return { '월':'웨이트','화':'웨이트','수':'유산소','목':'웨이트','금':'휴식','토':'유산소','일':'휴식' };
+      return { '월':'웨이트','화':'웨이트','수':'유산소','목':'웨이트','금':'웨이트','토':'유산소','일':'휴식' };
+    }
+    return base;
+  }
+
+  // ── 패턴별 주의사항 ──
+  function getNotes() {
+    const list = [];
+    list.push(patternNote);
+    if (weakLower) list.push('하체 근력 강화: 파워 레그프레스 목표 중량 = 체중×' + (gender==='남'?'1.8':'1.2') + '배. 매주 2.5kg씩 증량을 목표로 하세요.');
+    if (weakUpper) list.push('상체 근력 강화: 벤치프레스 목표 중량 = 체중×' + (gender==='남'?'0.8':'0.5') + '배. 푸시업 보조 운동을 세션마다 추가하세요.');
+    if (weakCardio) list.push('심폐 개선: 운동 직후 심박수와 1분 후 심박수를 기록하세요. 차이가 클수록 심폐 기능이 좋아지는 신호입니다.');
+    if (weakEndur) list.push('근지구력 개선: 세트 간 휴식을 60초 이내로 줄이고, 마지막 세트는 최대 반복까지 수행하세요.');
+    if (strongLower && weakUpper) list.push('하체와 상체 불균형이 있습니다. 상체 운동을 세션 초반에 배치하세요.');
+    if (strongUpper && weakLower) list.push('상체와 하체 불균형이 있습니다. 하체 운동을 세션 초반에 배치하고 주 2회 이상 확보하세요.');
+    if (isSkinnyFat) list.push('마른비만 교정: 체중 변화보다 체지방률 변화를 기준으로 삼으세요. 근력 운동으로 근육이 늘면 체중이 유지되거나 소폭 증가해도 정상입니다.');
+    if (isObeseHighBF) list.push('체지방 감소: 처음 4주는 저강도 유산소에 집중하세요. 무릎·허리에 통증이 생기면 즉시 강도를 줄이세요. 식단은 하루 300~500kcal 적자를 목표로 하세요.');
+    if (isMuscular) list.push('근육형 체형 유지: 유산소 과다 시 근육 손실 위험이 있습니다. 세션당 유산소는 30분 이내로 제한하고, 단백질 섭취(체중 1kg당 2.0~2.2g)를 충분히 유지하세요.');
+    list.push('운동 전 5~10분 동적 스트레칭, 운동 후 5~10분 정적 스트레칭 필수.');
+    list.push('단백질: 체중 1kg당 1.6~2.0g (예: 70kg → 하루 112~140g).');
+    list.push('수면 7~8시간 확보 — 근육 회복의 70%는 수면 중 이루어집니다.');
+    list.push('통증(근육통 제외)이 느껴지면 즉시 중단하고 전문가 상담을 받으세요.');
+    return '• ' + list.join('\n• ');
+  }
+
+  // ── 1RM → kg ──
+  function kg(rm, pct) {
+    return rm > 0 ? Math.round(rm * pct / 100 / 2.5) * 2.5 + 'kg' : '가벼운 중량';
+  }
+
+  // ── 레벨별 설정 ──
+  const cfg = [
+    { wDays:2, cDays:3, cMin:20, pct:[60,65,65,70], split:'전신 (주 2회)', cardioType:'실내 자전거 또는 걷기', zone:'존 1-2 (최대심박수 50-60%)', zHR:tHR(0.50,0.60), note:'대화가 편하게 가능한 강도' },
+    { wDays:3, cDays:3, cMin:25, pct:[65,68,72,75], split:'전신 (주 3회)', cardioType:'트레드밀 속보 또는 자전거', zone:'존 2 (최대심박수 55-65%)', zHR:tHR(0.55,0.65), note:'약간 숨차지만 대화 가능한 강도' },
+    { wDays:3, cDays:3, cMin:30, pct:[70,73,77,80], split:'상체/하체 분할 (주 3회)', cardioType:'트레드밀 또는 사이클', zone:'존 2-3 (최대심박수 60-70%)', zHR:tHR(0.60,0.70), note:'대화가 어려운 강도' },
+    { wDays:4, cDays:3, cMin:35, pct:[75,78,82,85], split:'상체/하체 분할 (주 4회)', cardioType:'트레드밀·사이클·로잉머신', zone:'존 3 (최대심박수 65-75%)', zHR:tHR(0.65,0.75), note:'고강도, 심박수 모니터링' },
+    { wDays:4, cDays:3, cMin:40, pct:[80,83,87,90], split:'부위별 분할 (주 4회)', cardioType:'러닝 또는 인터벌 사이클', zone:'존 3-4 (최대심박수 70-80%)', zHR:tHR(0.70,0.80), note:'고강도 인터벌, 충분한 회복 필수' },
+  ][lvIdx];
+
+  // ══════════════════════════════════════════════════════════
+  // 운동 DB (ACSM 2026 + NSCA 기준, 레벨별 확장)
+  // 원칙: 초급(L1-2) = 머신+체중/덤벨, 중급(L3) = 머신+프리웨이트, 상급(L4-5) = 프리웨이트 위주
+  // 시드값 기반 셔플로 매 회원마다 다른 조합 생성
+  // ══════════════════════════════════════════════════════════
+  const seed = Math.round((weight*7 + age*3 + lp1rm + bp1rm + pu) % 9999) || 1234;
+  function seededShuffle(arr, s) {
+    const a = [...arr]; let r = s;
+    for (let i = a.length-1; i>0; i--) { r=(r*9301+49297)%233280; const j=Math.floor(r/233280*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+  function pick(arr, n, offset=0) { return seededShuffle(arr, seed+offset).slice(0, Math.min(n, arr.length)); }
+
+  // ── 운동 DB: 부위별 ──
+  const DB = {
+    // 하체 머신
+    lowerMachine: [
+      { name:'파워 레그프레스 (머신)',      ytId:'IHkruAkUPs', tip:'발 어깨너비, 무릎이 발끝 방향 유지, 허리 밀착' },
+      { name:'핵 스쿼트 (머신)',            ytId:'uza-iqWPWZE', tip:'등 기대어 무릎 방향 유지, 엉덩이 들리지 않게' },
+      { name:'파워 레그프레스 (발 높게)',   ytId:'v8fTr5MEFkI', tip:'발 플랫폼 위쪽 → 둔근·햄스트링 자극 증가' },
+      { name:'레그컬 (머신)',               ytId:'6I0NiRc6yww', tip:'허벅지 뒤쪽 집중, 천천히 내리기 (3초 이완)' },
+      { name:'레그 익스텐션 (머신)',        ytId:'QIkNLCoHLoc', tip:'무릎 완전히 펴기, 마지막 1초 버티기' },
+      { name:'힙 어덕션 (머신)',            ytId:'MO6u_EEjjyk', tip:'내측 허벅지 집중, 천천히 되돌리기' },
+      { name:'힙 어브덕션 (머신)',          ytId:'s5fX7y6cRZU', tip:'외측 허벅지·둔근 집중' },
+    ],
+    // 하체 프리웨이트
+    lowerFree: [
+      { name:'바벨 백 스쿼트',               ytId:'HDPfxot0O7s', tip:'발 어깨너비, 허벅지 평행까지, 무릎 발끝 방향' },
+      { name:'바벨 프런트 스쿼트',           ytId:'HDPfxot0O7s', tip:'팔꿈치 높게 유지, 상체 더 세우기' },
+      { name:'덤벨 스쿼트',                 ytId:'NFrM4cqct-8', tip:'가슴 앞 또는 옆에 덤벨, 자세 유지에 집중' },
+      { name:'덤벨 런지',                   ytId:'aMw3jTxO8fE', tip:'앞발 무릎 90°, 뒷발 무릎 바닥 근처까지' },
+      { name:'원 레그 데드리프트',           ytId:'2GCGtmP6z8g', tip:'지지발 무릎 살짝 구부리고, 허리 중립 유지하며 상체 숙이기' },
+      { name:'스플릿 스쿼트',               ytId:'IywbAiUs5Gw', tip:'앞발 고정 후 뒷발 뒤로 뻗어 수직으로 내리기, 무릎 발끝 방향' },
+      { name:'불가리안 스쿼트',             ytId:'dZBsqU0KmPY', tip:'뒷발 벤치에 올리고, 앞발 무릎 발끝 방향, 상체 세우기' },
+      { name:'힙 브리지',                   ytId:'zMIWPEHKz1M', tip:'엉덩이 최대한 높이, 상단에서 1초 버티기' },
+      { name:'카프레이즈 (스탠딩)',          ytId:'T7LEgMEpoCo', tip:'발끝으로 최대 높이, 천천히 내리기' },
+    ],
+    // 가슴 머신
+    chestMachine: [
+      { name:'체스트프레스 (머신)',                 ytId:'brkFpy2qoQ4', tip:'등 밀착, 밀 때 숨 내쉬기, 완전 이완까지' },
+      { name:'인클라인 스미스 벤치프레스',          ytId:'Dy2z783cI38', tip:'30~45° 인클라인, 스미스 바 윗가슴으로 내리기' },
+      { name:'체스트 플라이 (머신)',                ytId:'ppPQgmgpafM', tip:'가슴이 당기는 느낌, 팔꿈치 살짝 구부리기' },
+      { name:'케이블 크로스오버',                   ytId:'f3wX1qGshz0', tip:'가슴 중앙으로 모으며 수축, 팔꿈치 고정' },
+    ],
+    // 가슴 프리웨이트
+    chestFree: [
+      { name:'바벨 벤치프레스',            ytId:'f3wX1qGshz0', tip:'팔꿈치 45~75°, 가슴 중앙으로 내리기' },
+      { name:'덤벨 벤치프레스',            ytId:'G2aNsiqgu6k', tip:'팔꿈치 45°, 가슴 중앙, 완전 스트레치' },
+      { name:'덤벨 인클라인 벤치프레스',  ytId:'Dy2z783cI38', tip:'30~45° 인클라인, 윗가슴 집중' },
+      { name:'덤벨 플라이',               ytId:'f3wX1qGshz0', tip:'팔꿈치 살짝 구부리고 호 그리며 펼치기' },
+      { name:'푸시업',                    ytId:'f3wX1qGshz0', tip:'팔꿈치 45°, 가슴 끝까지 내리기, 완전 신전' },
+      { name:'딥스 (평행봉)',              ytId:'2QlA-JrOSoI', tip:'상체 앞으로 살짝 기울여 가슴 집중' },
+    ],
+    // 등 머신
+    backMachine: [
+      { name:'랫풀다운 (머신)',            ytId:'lCCUPDwaRVg', tip:'광배근 먼저 활성화, 쇄골 아래까지 당기기' },
+      { name:'시티드 로우 (머신)',         ytId:'jBt-YKcMzh4', tip:'날개뼈 모으며 당기기, 상체 반동 최소화' },
+      { name:'케이블 로우',               ytId:'Tp9VFoSuK_0', tip:'팔꿈치 몸통 옆으로 당기기' },
+      { name:'케이블 풀오버',             ytId:'IgDzawuQyTU', tip:'팔꿈치 고정, 광배근으로 당기기' },
+    ],
+    // 등 프리웨이트
+    backFree: [
+      { name:'바벨 벤트오버 로우',         ytId:'mi55EK35xfk', tip:'허리 곧게, 배꼽 쪽으로 당기기, 반동 금지' },
+      { name:'덤벨 벤트오버 로우',         ytId:'E3BXQdYG8bo', tip:'한 손 벤치 지지, 팔꿈치 위로 당기기' },
+      { name:'덤벨 원암 로우',            ytId:'E3BXQdYG8bo', tip:'벤치에 한 손 지지, 팔꿈치 높이 당기기' },
+      { name:'바벨 데드리프트',           ytId:'2GCGtmP6z8g', tip:'발 어깨너비, 바 몸에 붙여 들기, 허리 중립' },
+      { name:'풀업 (턱걸이)',             ytId:'lCCUPDwaRVg', tip:'광배근 사용 의식, 턱이 바 위로' },
+    ],
+    // 어깨
+    shoulder: [
+      { name:'숄더프레스 (머신)',          ytId:'ayqn7TpGUtU', tip:'어깨 으쓱하지 않게, 완전 신전까지' },
+      { name:'덤벨 숄더프레스',           ytId:'9ncvGzWRfII', tip:'팔꿈치 90°에서 위로, 어깨 으쓱 금지' },
+      { name:'바벨 오버헤드프레스',       ytId:'ayqn7TpGUtU', tip:'코어 긴장, 바 머리 앞으로 밀기' },
+      { name:'덤벨 사이드 레터럴 레이즈', ytId:'ClPSGBqVrTM', tip:'팔꿈치 살짝 구부리고 어깨 높이까지' },
+      { name:'덤벨 프런트 레이즈',        ytId:'ayqn7TpGUtU', tip:'팔꿈치 약간 구부리고 어깨 높이까지' },
+      { name:'덤벨 리어 델트 플라이',     ytId:'FjMbQSkuFYQ', tip:'상체 숙이고 팔꿈치 구부린 채 올리기' },
+      { name:'페이스풀 (케이블)',          ytId:'ayqn7TpGUtU', tip:'팔꿈치 높게, 로프를 귀 옆으로' },
+    ],
+    // 이두
+    bicep: [
+      { name:'덤벨 컬',                   ytId:'jszhGP9wwWE', tip:'팔꿈치 고정, 완전 수축 후 천천히 내리기' },
+      { name:'바벨 컬',                   ytId:'jszhGP9wwWE', tip:'팔꿈치 앞으로 나오지 않게, 반동 금지' },
+      { name:'해머 컬',                   ytId:'jszhGP9wwWE', tip:'엄지 위, 팔뚝 외측 자극' },
+      { name:'케이블 컬',                 ytId:'b7fNMcR3IRc', tip:'팔꿈치 고정, 완전 수축 확인' },
+      { name:'인클라인 덤벨 컬',          ytId:'5UeWJmKpPKA', tip:'30~45° 인클라인, 이두 완전 스트레치' },
+      { name:'컨센트레이션 컬',           ytId:'4iKTYeBoJP4', tip:'팔꿈치 무릎 안쪽 고정, 완전 수축' },
+    ],
+    // 삼두
+    tricep: [
+      { name:'케이블 푸시다운',            ytId:'ObEtLS9heOo', tip:'팔꿈치 옆구리에 고정, 완전히 펴기' },
+      { name:'오버헤드 덤벨 익스텐션',    ytId:'I0jjuE0s3QI', tip:'팔꿈치 고정, 천천히 내리기' },
+      { name:'라잉 덤벨 익스텐션',        ytId:'I0jjuE0s3QI', tip:'팔꿈치 고정, 이마 옆으로 내리기' },
+      { name:'딥스 (삼두 집중)',           ytId:'2QlA-JrOSoI', tip:'상체 세우고, 팔꿈치 뒤로 구부리기' },
+      { name:'클로즈그립 벤치프레스',     ytId:'ObEtLS9heOo', tip:'손 어깨너비, 팔꿈치 몸통 가까이' },
+      { name:'킥백 (덤벨)',               ytId:'I0jjuE0s3QI', tip:'팔꿈치 고정, 팔뚝만 뒤로 펴기' },
+    ],
+    // 코어
+    core: [
+      { name:'플랭크',                    ytId:'zMIWPEHKz1M', tip:'엉덩이 들리지 않게, 코어 긴장 유지, 호흡' },
+      { name:'사이드 플랭크',             ytId:'m6Gy8STAyQw', tip:'옆구리 집중, 엉덩이 처지지 않게' },
+      { name:'크런치',                    ytId:'yvUUXiZ3HMM', tip:'목 당기지 말고, 복부 힘으로만 올리기' },
+      { name:'레그 레이즈',               ytId:'yvUUXiZ3HMM', tip:'허리 바닥에 눌러, 다리 천천히 내리기' },
+      { name:'싯업',                      ytId:'zMIWPEHKz1M', tip:'발 고정, 복부 힘으로 올라오기, 허리 과신전 주의' },
+      { name:'행잉 레그 레이즈',          ytId:'PS5pzrZxHLg', tip:'철봉 매달려 다리 들기, 반동 없이 복부 힘으로' },
+      { name:'힙 브리지',                 ytId:'zMIWPEHKz1M', tip:'엉덩이 최대 높이, 상단 1초 버티기' },
+      { name:'버드독',                    ytId:'XESm2u6uEPU', tip:'척추 중립 유지, 팔다리 반대편 뻗기' },
+      { name:'데드버그',                  ytId:'XESm2u6uEPU', tip:'허리 바닥 붙이고 팔다리 교차 뻗기' },
+    ],
+  };
+
+  // ══════════════════════════════════════════════════════════
+  // 패턴별 보강 세트 생성 헬퍼
+  // 각 패턴의 "핵심 보강 블록"을 세션에 주입
+  // ══════════════════════════════════════════════════════════
+
+  // 하체 보강 블록 (weak_lower / strong_upper_weak_lower)
+  function lowerBoostBlock(sets='3세트', reps='12회') {
+    return [
+      { name:'파워 레그프레스 (머신)', sets, reps, intensity: kg(lp1rm, 65), rest:'90초', tip:'하체 보강 — 무릎 발끝 방향, 완전 가동범위' },
+      { name:'레그컬 (머신)',          sets, reps, intensity:'중강도',         rest:'60초', tip:'하체 보강 — 햄스트링 천천히 내리기' },
+      { name:DB.lowerFree[3].name,    sets, reps:'15회', intensity:'체중',    rest:'45초', tip:DB.lowerFree[3].tip },
+    ];
+  }
+
+  // 상체 보강 블록 (weak_upper / strong_lower_weak_upper)
+  function upperBoostBlock(sets='3세트', reps='12회') {
+    return [
+      { name:'체스트프레스 (머신)',    sets, reps, intensity: kg(bp1rm, 65), rest:'90초', tip:'상체 보강 — 등 밀착, 완전 가동범위' },
+      { name:'랫풀다운 (머신)',        sets, reps, intensity:'중강도',        rest:'90초', tip:'상체 보강 — 광배근 활성화 후 당기기' },
+      { name:DB.chestFree[4].name,    sets, reps:'최대', intensity:'체중',   rest:'60초', tip:DB.chestFree[4].tip + ' — 매 세션 최대 횟수 도전' },
+    ];
+  }
+
+  // 심폐 보강 블록 (weak_cardio) — 세션 마무리에 추가
+  function cardioFinishBlock() {
+    return [
+      { name:'제자리 뛰기 (버피 변형)', sets:'2세트', reps:'30초', intensity:'고강도', rest:'60초', tip:'심폐 보강 — 최대한 빠르게, 30초 후 휴식' },
+      { name:'마운틴 클라이머',         sets:'2세트', reps:'30초', intensity:'고강도', rest:'60초', tip:'심폐+코어 — 팔꿈치 아래 고정, 빠르게' },
+    ];
+  }
+
+  // 근지구력 보강 블록 (weak_endur) — 고반복 서킷 추가
+  function endurBoostBlock() {
+    return [
+      { name:'푸시업',                  sets:'3세트', reps:'최대', intensity:'체중', rest:'30초', tip:'지구력 보강 — 완전 수행 불가 전까지 최대 반복' },
+      { name:'스쿼트 (체중)',           sets:'3세트', reps:'20회', intensity:'체중', rest:'30초', tip:'지구력 보강 — 빠른 속도로 연속 수행' },
+      { name:'플랭크',                  sets:'3세트', reps:'45초', intensity:'체중', rest:'30초', tip:'지구력 보강 — 코어 긴장 유지, 호흡 지속' },
+    ];
+  }
+
+  // 체지방 감량 보강 블록 (highBF) — 대근육 복합 추가
+  function fatLossBlock() {
+    return [
+      { name:'케틀벨 스윙 (덤벨 대체)', sets:'3세트', reps:'15회', intensity:'중강도', rest:'45초', tip:'체지방 감량 — 엉덩이 힘으로 밀어올리기, 유산소 효과' },
+      { name:'마운틴 클라이머',          sets:'3세트', reps:'30초', intensity:'체중',   rest:'30초', tip:'체지방 감량 — 심박수 올리기' },
+    ];
+  }
+
+  // 여성 하체·둔근 보강 블록
+  function femaleGluteBlock(sets='3세트') {
+    return [
+      { name:'힙 브리지',              sets, reps:'20회', intensity:'체중',  rest:'45초', tip:'둔근 보강 — 엉덩이 최대 높이, 상단 2초 버티기' },
+      { name:'힙 어브덕션 (머신)',     sets, reps:'15회', intensity:'중강도', rest:'45초', tip:'둔근 보강 — 외측 둔근 집중' },
+      { name:'불가리안 스쿼트',        sets, reps:'12회', intensity:'체중',  rest:'60초', tip:DB.lowerFree[6].tip },
+    ];
+  }
+
+  // ── 운동 프로그램 생성 (레벨 × 패턴 × 성별) ──
+  function makeSessions(pct) {
+    const p = pct;
+    const isFemale = gender === '여';
+
+    // ══ 체성분 특수 패턴 — 레벨 무관하게 먼저 처리 ══
+
+    // 마른비만: 근력+유산소 병행, 고반복 서킷 중심
+    if (pattern === 'skinny_fat') {
+      const lm = pick(DB.lowerMachine, 3, 0);
+      const cm = pick(DB.chestMachine, 1, 10);
+      const bm = pick(DB.backMachine,  2, 20);
+      const sh = pick(DB.shoulder,     1, 30);
+      const co = pick(DB.core,         3, 40);
+      return [
+        { day: '전신 A (월) — 근력 기초', exercises: [
+          { name:'파워 레그프레스 (머신)', sets:'3세트', reps:'15회', intensity: kg(lp1rm,65), rest:'60초', tip:'마른비만 — 근육 증가 위주, 고반복' },
+          { name: cm[0].name,            sets:'3세트', reps:'15회', intensity: kg(bp1rm,65), rest:'60초', tip: cm[0].tip },
+          { name: bm[0].name,            sets:'3세트', reps:'15회', intensity:'중강도',       rest:'60초', tip: bm[0].tip },
+          { name: lm[1].name,            sets:'3세트', reps:'15회', intensity:'중강도',       rest:'45초', tip: lm[1].tip },
+          { name: co[0].name,            sets:'3세트', reps:'30초', intensity:'체중',         rest:'30초', tip: co[0].tip },
+        ]},
+        { day: '유산소 서킷 (수) — 체지방 감소', exercises: [
+          ...endurBoostBlock(),
+          ...cardioFinishBlock(),
+          { name: co[1].name, sets:'3세트', reps:'20회', intensity:'체중', rest:'30초', tip: co[1].tip },
+        ]},
+        { day: '전신 B (금) — 근력 + 서킷', exercises: [
+          { name: lm[0].name, sets:'3세트', reps:'12회', intensity: kg(lp1rm,70), rest:'90초', tip: lm[0].tip },
+          { name: bm[1].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: bm[1].tip },
+          { name: sh[0].name, sets:'3세트', reps:'15회', intensity:'중강도',       rest:'45초', tip: sh[0].tip },
+          ...cardioFinishBlock(),
+          { name: co[2].name, sets:'3세트', reps:'15회', intensity:'체중',         rest:'30초', tip: co[2].tip },
+        ]},
+      ];
+    }
+
+    // 비만+고체지방: 저강도 유산소 우선, 근력은 머신으로 가볍게
+    if (pattern === 'obese_highbf') {
+      const lm = pick(DB.lowerMachine, 3, 0);
+      const cm = pick(DB.chestMachine, 1, 10);
+      const bm = pick(DB.backMachine,  2, 20);
+      const co = pick(DB.core,         2, 30);
+      return [
+        { day: '전신 A (월) — 저강도 머신', exercises: [
+          { name:'파워 레그프레스 (머신)', sets:'2세트', reps:'15회', intensity: kg(lp1rm,55), rest:'90초', tip:'관절 부담 최소화 — 가벼운 중량으로 시작' },
+          { name: cm[0].name,            sets:'2세트', reps:'15회', intensity: kg(bp1rm,55), rest:'90초', tip: cm[0].tip },
+          { name: bm[0].name,            sets:'2세트', reps:'15회', intensity:'가벼운 중량', rest:'60초', tip: bm[0].tip },
+          { name: lm[1].name,            sets:'2세트', reps:'15회', intensity:'가벼운 중량', rest:'60초', tip: lm[1].tip },
+          { name: co[0].name,            sets:'2세트', reps:'20초', intensity:'체중',        rest:'45초', tip: co[0].tip },
+        ]},
+        { day: '유산소 (수) — 저강도', exercises: [
+          { name:'실내 자전거 또는 걷기', sets:'1세트', reps:'30분', intensity:'최대심박수 50~60%', rest:'-', tip:'체지방 감소 — 대화가 가능한 강도 유지' },
+          { name:'스트레칭 및 쿨다운',   sets:'1세트', reps:'10분', intensity:'저강도',             rest:'-', tip:'운동 후 정적 스트레칭으로 마무리' },
+        ]},
+        { day: '전신 B (금) — 저강도 머신', exercises: [
+          { name: lm[0].name, sets:'2세트', reps:'15회', intensity: kg(lp1rm,55), rest:'90초', tip: lm[0].tip },
+          { name: bm[1].name, sets:'2세트', reps:'15회', intensity:'가벼운 중량', rest:'60초', tip: bm[1].tip },
+          { name: lm[2].name, sets:'2세트', reps:'15회', intensity:'가벼운 중량', rest:'60초', tip: lm[2].tip },
+          { name: co[1].name, sets:'2세트', reps:'15회', intensity:'체중',        rest:'45초', tip: co[1].tip },
+        ]},
+      ];
+    }
+
+    // 근육형: 근력 유지 위주, 유산소 최소화
+    if (pattern === 'muscular') {
+      const lm  = pick(DB.lowerMachine, 3, 0);
+      const cf  = pick(DB.chestFree,    2, 10);
+      const bf  = pick(DB.backFree,     2, 20);
+      const bm  = pick(DB.backMachine,  1, 30);
+      const sh  = pick(DB.shoulder,     2, 40);
+      const bi  = pick(DB.bicep,        1, 50);
+      const tri = pick(DB.tricep,       1, 60);
+      const co  = pick(DB.core,         2, 70);
+      // 레벨에 따라 세션 수 조정
+      if (lvIdx <= 1) {
+        return [
+          { day: '전신 A (월) — 근력 유지', exercises: [
+            { name:'파워 레그프레스 (머신)', sets:'4세트', reps:'8회',  intensity: kg(lp1rm,p),  rest:'120초', tip:'근육형 유지 — 고중량 저반복으로 근력 유지' },
+            { name: cf[0].name,            sets:'4세트', reps:'8회',  intensity: kg(bp1rm,p),  rest:'120초', tip: cf[0].tip },
+            { name: bf[0].name,            sets:'4세트', reps:'8회',  intensity:'중~고강도',   rest:'90초',  tip: bf[0].tip },
+            { name: sh[0].name,            sets:'3세트', reps:'10회', intensity:'중강도',       rest:'60초',  tip: sh[0].tip },
+            { name: co[0].name,            sets:'3세트', reps:'45초', intensity:'체중',         rest:'30초',  tip: co[0].tip },
+          ]},
+          { day: '전신 B (목) — 근력 유지', exercises: [
+            { name: lm[0].name,  sets:'4세트', reps:'10회', intensity: kg(lp1rm,p),  rest:'90초',  tip: lm[0].tip },
+            { name: cf[1].name,  sets:'4세트', reps:'10회', intensity: kg(bp1rm,p),  rest:'90초',  tip: cf[1].tip },
+            { name: bm[0].name,  sets:'3세트', reps:'10회', intensity:'중강도',       rest:'60초',  tip: bm[0].tip },
+            { name: bi[0].name,  sets:'3세트', reps:'12회', intensity:'중강도',       rest:'45초',  tip: bi[0].tip },
+            { name: tri[0].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'45초',  tip: tri[0].tip },
+          ]},
+        ];
+      }
+      return [
+        { day: '하체 (월)', exercises: [
+          { name:'파워 레그프레스 (머신)', sets:'4세트', reps:'8회',  intensity: kg(lp1rm,p),      rest:'120초', tip:'근육형 유지 — 고중량' },
+          { name: lm[0].name,            sets:'3세트', reps:'10회', intensity:'중~고강도',         rest:'90초',  tip: lm[0].tip },
+          { name: lm[1].name,            sets:'3세트', reps:'10회', intensity:'중강도',            rest:'60초',  tip: lm[1].tip },
+          { name: co[0].name,            sets:'3세트', reps:'60초', intensity:'체중',              rest:'30초',  tip: co[0].tip },
+        ]},
+        { day: '상체 A (수) — 가슴·등', exercises: [
+          { name: cf[0].name, sets:'4세트', reps:'8회',  intensity: kg(bp1rm,p),  rest:'120초', tip: cf[0].tip },
+          { name: bf[0].name, sets:'4세트', reps:'8회',  intensity:'중~고강도',   rest:'90초',  tip: bf[0].tip },
+          { name: sh[0].name, sets:'3세트', reps:'10회', intensity:'중강도',       rest:'60초',  tip: sh[0].tip },
+          { name: bi[0].name, sets:'3세트', reps:'10회', intensity:'중강도',       rest:'45초',  tip: bi[0].tip },
+          { name: tri[0].name,sets:'3세트', reps:'10회', intensity:'중강도',       rest:'45초',  tip: tri[0].tip },
+        ]},
+        { day: '상체 B (금) — 어깨·팔', exercises: [
+          { name: cf[1].name,  sets:'4세트', reps:'10회', intensity:'중강도', rest:'90초',  tip: cf[1].tip },
+          { name: bf[1].name,  sets:'4세트', reps:'10회', intensity:'중강도', rest:'90초',  tip: bf[1].tip },
+          { name: sh[1].name,  sets:'3세트', reps:'12회', intensity:'중강도', rest:'60초',  tip: sh[1].tip },
+          { name: bm[0].name,  sets:'3세트', reps:'12회', intensity:'중강도', rest:'60초',  tip: bm[0].tip },
+          { name: co[1].name,  sets:'3세트', reps:'20회', intensity:'체중',   rest:'30초',  tip: co[1].tip },
+        ]},
+      ];
+    }
+
+    if (lvIdx === 0) {
+      // ══ LEVEL 1: 초급 — 전신 A/B (주 2회) ══
+      // ACSM: 60-70% 1RM, 1-3세트, 8-15회, 주 2-3일
+      const lm  = pick(DB.lowerMachine, 3, 0);
+      const cm  = pick(DB.chestMachine, 1, 10);
+      const bm  = pick(DB.backMachine,  2, 20);
+      const sh  = pick(DB.shoulder,     1, 30);
+      const lf  = pick(DB.lowerFree,    2, 40);
+      const co  = pick(DB.core,         3, 50);
+
+      // 패턴별 A세션 주운동 조정
+      let sessionA_main = [
+        { name: lm[0].name, sets:'2세트', reps:'15회', intensity: kg(lp1rm,p),  rest:'90초', tip: lm[0].tip },
+        { name: cm[0].name, sets:'2세트', reps:'15회', intensity: kg(bp1rm,p),  rest:'90초', tip: cm[0].tip },
+        { name: bm[0].name, sets:'2세트', reps:'15회', intensity:'가벼운 중량', rest:'60초', tip: bm[0].tip },
+        { name: lm[1].name, sets:'2세트', reps:'15회', intensity:'가벼운 중량', rest:'60초', tip: lm[1].tip },
+        { name: bm[1].name, sets:'2세트', reps:'15회', intensity:'가벼운 중량', rest:'60초', tip: bm[1].tip },
+      ];
+      let sessionB_main = [
+        { name: lf[0].name,              sets:'2세트', reps:'15회', intensity:'가벼운 덤벨', rest:'60초', tip: lf[0].tip },
+        { name: sh[0].name,              sets:'2세트', reps:'15회', intensity:'가벼운 덤벨', rest:'60초', tip: sh[0].tip },
+        { name: DB.backFree[1].name,     sets:'2세트', reps:'15회', intensity:'가벼운 덤벨', rest:'60초', tip: DB.backFree[1].tip },
+        { name: lf[1].name,              sets:'2세트', reps:'20회', intensity:'체중',         rest:'45초', tip: lf[1].tip },
+        { name: co[0].name,              sets:'2세트', reps:'20초', intensity:'체중',         rest:'45초', tip: co[0].tip },
+        { name: co[1].name,              sets:'2세트', reps:'15회', intensity:'체중',         rest:'45초', tip: co[1].tip },
+      ];
+
+      // 하체 약 → A세션에 하체 비중 증가
+      if (pattern === 'weak_lower' || pattern === 'strong_upper_weak_lower') {
+        sessionA_main = [
+          { name:'파워 레그프레스 (머신)', sets:'3세트', reps:'15회', intensity: kg(lp1rm,p),  rest:'90초', tip:'하체 집중 — 주 운동 세트 증가' },
+          { name: lm[2].name,            sets:'2세트', reps:'15회', intensity:'가벼운 중량', rest:'60초', tip: lm[2].tip },
+          { name: DB.lowerFree[3].name,  sets:'2세트', reps:'15회', intensity:'체중',         rest:'45초', tip: DB.lowerFree[3].tip },
+          { name: bm[0].name,            sets:'2세트', reps:'15회', intensity:'가벼운 중량', rest:'60초', tip: bm[0].tip },
+          { name: co[0].name,            sets:'2세트', reps:'20초', intensity:'체중',         rest:'45초', tip: co[0].tip },
+        ];
+      }
+      // 상체 약 → B세션에 상체 보강
+      if (pattern === 'weak_upper' || pattern === 'strong_lower_weak_upper') {
+        sessionB_main = [
+          { name: cm[0].name,            sets:'3세트', reps:'15회', intensity: kg(bp1rm,p),  rest:'90초', tip:'상체 집중 — 세트 증가' },
+          { name: bm[0].name,            sets:'3세트', reps:'15회', intensity:'가벼운 중량', rest:'90초', tip: bm[0].tip },
+          { name: DB.chestFree[4].name,  sets:'2세트', reps:'최대', intensity:'체중',         rest:'60초', tip:'매 세션 최대 반복 — 상체 강화 지표' },
+          { name: sh[0].name,            sets:'2세트', reps:'15회', intensity:'가벼운 덤벨', rest:'45초', tip: sh[0].tip },
+          { name: co[0].name,            sets:'2세트', reps:'20초', intensity:'체중',         rest:'30초', tip: co[0].tip },
+        ];
+      }
+      // 여성 → B세션에 둔근 추가
+      if (isFemale) {
+        sessionB_main = [...sessionB_main.slice(0,3), ...femaleGluteBlock('2세트')];
+      }
+      // 심폐 약 → 각 세션 마무리에 심폐 블록
+      if (weakCardio) {
+        sessionA_main = [...sessionA_main, ...cardioFinishBlock()];
+      }
+      // 근지구력 약 → B세션에 지구력 블록
+      if (weakEndur) {
+        sessionB_main = [...sessionB_main.slice(0,3), ...endurBoostBlock()];
+      }
+
+      return [
+        { day: '전신 A (월) — 머신 기초' + (weakLower?' [하체 집중]':weakUpper?' [상체 집중]':''), exercises: sessionA_main },
+        { day: '전신 B (목) — 프리웨이트' + (isFemale?' [둔근 보강]':weakEndur?' [지구력 서킷]':''), exercises: sessionB_main }
+      ];
+
+    } else if (lvIdx === 1) {
+      // ══ LEVEL 2: 초중급 — 전신 A/B/C (주 3회) ══
+      const lm  = pick(DB.lowerMachine, 4, 0);
+      const cm  = pick(DB.chestMachine, 2, 10);
+      const bm  = pick(DB.backMachine,  2, 20);
+      const cf  = pick(DB.chestFree,    2, 30);
+      const bf  = pick(DB.backFree,     1, 40);
+      const sh  = pick(DB.shoulder,     2, 50);
+      const bi  = pick(DB.bicep,        1, 60);
+      const co  = pick(DB.core,         2, 70);
+
+      // 패턴: 하체 약 → A·C 하체 볼륨 증가, B 상체 유지
+      if (pattern === 'weak_lower' || pattern === 'strong_upper_weak_lower') {
+        return [
+          { day: '하체 A (월) — 하체 집중', exercises: [
+            { name:'파워 레그프레스 (머신)', sets:'4세트', reps:'12회', intensity: kg(lp1rm,p), rest:'90초', tip:'하체 집중 강화 — 주 운동' },
+            { name: lm[1].name,            sets:'3세트', reps:'12회', intensity:'중강도',       rest:'90초', tip: lm[1].tip },
+            { name: lm[2].name,            sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: lm[2].tip },
+            { name: DB.lowerFree[3].name,  sets:'3세트', reps:'12회', intensity:'체중',         rest:'45초', tip: DB.lowerFree[3].tip },
+            { name: co[0].name,            sets:'2세트', reps:'30초', intensity:'체중',         rest:'30초', tip: co[0].tip },
+          ]},
+          { day: '상체 (수) — 유지', exercises: [
+            { name: cm[0].name, sets:'3세트', reps:'12회', intensity: kg(bp1rm,p),  rest:'90초', tip: cm[0].tip },
+            { name: bm[0].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'90초', tip: bm[0].tip },
+            { name: sh[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨', rest:'60초', tip: sh[0].tip },
+            { name: bi[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨', rest:'45초', tip: bi[0].tip },
+            { name: co[1].name, sets:'2세트', reps:'15회', intensity:'체중',         rest:'30초', tip: co[1].tip },
+          ]},
+          { day: '하체 B (금) — 하체 볼륨', exercises: [
+            { name:'핵 스쿼트 (머신)',       sets:'3세트', reps:'12회', intensity:'중강도',       rest:'90초', tip: DB.lowerMachine[1].tip },
+            { name: lm[3].name,             sets:'3세트', reps:'15회', intensity:'중강도',       rest:'60초', tip: lm[3].tip },
+            ...( isFemale ? femaleGluteBlock('3세트') : [
+              { name: DB.lowerFree[3].name, sets:'3세트', reps:'12회', intensity:'체중', rest:'45초', tip: DB.lowerFree[3].tip },
+              { name: DB.lowerFree[7].name, sets:'3세트', reps:'20회', intensity:'체중', rest:'30초', tip: DB.lowerFree[7].tip },
+            ]),
+            { name: co[0].name,             sets:'2세트', reps:'30초', intensity:'체중', rest:'30초', tip: co[0].tip },
+          ]},
+        ];
+      }
+
+      // 패턴: 상체 약 → B 상체 볼륨 증가, A·C 하체 유지
+      if (pattern === 'weak_upper' || pattern === 'strong_lower_weak_upper') {
+        return [
+          { day: '전신 A (월) — 하체 + 상체 기초', exercises: [
+            { name: lm[0].name, sets:'3세트', reps:'12회', intensity: kg(lp1rm,p),  rest:'90초', tip: lm[0].tip },
+            { name: lm[1].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: lm[1].tip },
+            { name: cm[0].name, sets:'3세트', reps:'12회', intensity: kg(bp1rm,p),  rest:'90초', tip: cm[0].tip },
+            { name: bm[0].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'90초', tip: bm[0].tip },
+            { name: co[0].name, sets:'2세트', reps:'30초', intensity:'체중',         rest:'30초', tip: co[0].tip },
+          ]},
+          { day: '상체 집중 (수)', exercises: [
+            { name: cm[1].name,           sets:'4세트', reps:'10회', intensity: kg(bp1rm,p),   rest:'90초', tip:'상체 집중 — 주 운동 세트 증가' },
+            { name: bm[1].name,           sets:'4세트', reps:'10회', intensity:'중강도',        rest:'90초', tip: bm[1].tip },
+            { name: cf[0].name,           sets:'3세트', reps:'12회', intensity:'중강도 덤벨',   rest:'60초', tip: cf[0].tip },
+            { name: bf[0].name,           sets:'3세트', reps:'12회', intensity:'중강도 덤벨',   rest:'60초', tip: bf[0].tip },
+            { name: DB.chestFree[4].name, sets:'3세트', reps:'최대', intensity:'체중',           rest:'60초', tip:'매 세션 최대 반복 — 상체 강화 지표' },
+            { name: sh[0].name,           sets:'3세트', reps:'12회', intensity:'중강도 덤벨',   rest:'45초', tip: sh[0].tip },
+          ]},
+          { day: '전신 C (금) — 상체 + 하체 마무리', exercises: [
+            { name: cm[0].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: cm[0].tip },
+            { name: bm[0].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: bm[0].tip },
+            { name: lm[2].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'90초', tip: lm[2].tip },
+            { name: bi[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨',  rest:'45초', tip: bi[0].tip },
+            { name: co[1].name, sets:'3세트', reps:'15회', intensity:'체중',         rest:'30초', tip: co[1].tip },
+          ]},
+        ];
+      }
+
+      // 패턴: 심폐 약 → 각 세션 마무리 심폐 블록
+      if (pattern === 'weak_cardio' || pattern === 'strength_no_cardio') {
+        return [
+          { day: '전신 A (월)', exercises: [
+            { name: lm[0].name, sets:'3세트', reps:'12회', intensity: kg(lp1rm,p),  rest:'90초', tip: lm[0].tip },
+            { name: cm[0].name, sets:'3세트', reps:'12회', intensity: kg(bp1rm,p),  rest:'90초', tip: cm[0].tip },
+            { name: bm[0].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: bm[0].tip },
+            ...cardioFinishBlock(),
+          ]},
+          { day: '전신 B (수) + 심폐', exercises: [
+            { name: cf[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨',  rest:'60초', tip: cf[0].tip },
+            { name: bf[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨',  rest:'60초', tip: bf[0].tip },
+            { name: lm[2].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: lm[2].tip },
+            ...cardioFinishBlock(),
+          ]},
+          { day: '전신 C (금) + 심폐', exercises: [
+            { name: lm[0].name, sets:'3세트', reps:'10회', intensity: kg(lp1rm,p+5),rest:'90초', tip: lm[0].tip },
+            { name: cm[1].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: cm[1].tip },
+            { name: bm[1].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: bm[1].tip },
+            ...cardioFinishBlock(),
+          ]},
+        ];
+      }
+
+      // 패턴: 근지구력 약 → 고반복 서킷 추가
+      if (pattern === 'weak_endur' || pattern === 'weak_cardio_endur') {
+        return [
+          { day: '전신 A (월)', exercises: [
+            { name: lm[0].name, sets:'3세트', reps:'12회', intensity: kg(lp1rm,p),  rest:'90초', tip: lm[0].tip },
+            { name: cm[0].name, sets:'3세트', reps:'12회', intensity: kg(bp1rm,p),  rest:'90초', tip: cm[0].tip },
+            { name: bm[0].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: bm[0].tip },
+            { name: co[0].name, sets:'2세트', reps:'30초', intensity:'체중',         rest:'30초', tip: co[0].tip },
+          ]},
+          { day: '전신 B (수) — 서킷 중심', exercises: [
+            ...endurBoostBlock(),
+            { name: lm[1].name, sets:'2세트', reps:'15회', intensity:'중강도', rest:'45초', tip: lm[1].tip },
+            { name: bm[0].name, sets:'2세트', reps:'15회', intensity:'중강도', rest:'45초', tip: bm[0].tip },
+          ]},
+          { day: '전신 C (금)', exercises: [
+            { name: lm[0].name, sets:'3세트', reps:'10회', intensity: kg(lp1rm,p+5),rest:'90초', tip: lm[0].tip },
+            { name: cm[1].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: cm[1].tip },
+            { name: bm[1].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: bm[1].tip },
+            ...endurBoostBlock(),
+          ]},
+        ];
+      }
+
+      // 여성 기본 → 하체A/상체/하체B
+      if (isFemale && pattern === 'balanced') {
+        return [
+          { day: '하체 A (월) — 전면', exercises: [
+            { name:'파워 레그프레스 (머신)', sets:'3세트', reps:'12회', intensity: kg(lp1rm,p), rest:'90초', tip: DB.lowerMachine[0].tip },
+            { name: lm[1].name,            sets:'3세트', reps:'12회', intensity:'중강도',       rest:'90초', tip: lm[1].tip },
+            { name: lm[4].name,            sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초', tip: lm[4].tip },
+            { name: DB.lowerFree[3].name,  sets:'3세트', reps:'12회', intensity:'체중',         rest:'45초', tip: DB.lowerFree[3].tip },
+            { name: co[0].name,            sets:'2세트', reps:'30초', intensity:'체중',         rest:'30초', tip: co[0].tip },
+          ]},
+          { day: '상체 (수)', exercises: [
+            { name: cm[0].name, sets:'3세트', reps:'12회', intensity: kg(bp1rm,p),  rest:'90초', tip: cm[0].tip },
+            { name: bm[0].name, sets:'3세트', reps:'12회', intensity:'중강도',       rest:'90초', tip: bm[0].tip },
+            { name: sh[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨', rest:'60초', tip: sh[0].tip },
+            { name: bi[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨', rest:'45초', tip: bi[0].tip },
+            { name: co[1].name, sets:'2세트', reps:'15회', intensity:'체중',         rest:'30초', tip: co[1].tip },
+          ]},
+          { day: '하체 B (금) — 후면·둔근', exercises: [
+            ...femaleGluteBlock('3세트'),
+            { name: lm[3].name, sets:'3세트', reps:'12회', intensity:'중강도', rest:'60초', tip: lm[3].tip },
+            { name: co[0].name, sets:'2세트', reps:'30초', intensity:'체중',   rest:'30초', tip: co[0].tip },
+          ]},
+        ];
+      }
+
+      // 기본 (balanced, 남성)
+      return [
+        { day: '전신 A (월) — 머신 중심', exercises: [
+          { name: lm[0].name, sets:'3세트', reps:'12회', intensity: kg(lp1rm,p),   rest:'90초', tip: lm[0].tip },
+          { name: lm[1].name, sets:'3세트', reps:'12회', intensity:'중강도',        rest:'90초', tip: lm[1].tip },
+          { name: cm[0].name, sets:'3세트', reps:'12회', intensity: kg(bp1rm,p),   rest:'90초', tip: cm[0].tip },
+          { name: bm[0].name, sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초', tip: bm[0].tip },
+          { name: lm[2].name, sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초', tip: lm[2].tip },
+          { name: co[0].name, sets:'3세트', reps:'30초', intensity:'체중',          rest:'45초', tip: co[0].tip },
+        ]},
+        { day: '전신 B (수) — 덤벨 프리웨이트', exercises: [
+          { name: cf[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨',   rest:'60초', tip: cf[0].tip },
+          { name: sh[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨',   rest:'60초', tip: sh[0].tip },
+          { name: bf[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨',   rest:'60초', tip: bf[0].tip },
+          { name: lm[3].name, sets:'3세트', reps:'15회', intensity:'중강도',        rest:'60초', tip: lm[3].tip },
+          { name: bi[0].name, sets:'3세트', reps:'12회', intensity:'중강도 덤벨',   rest:'45초', tip: bi[0].tip },
+          { name: co[1].name, sets:'3세트', reps:'15회', intensity:'체중',          rest:'45초', tip: co[1].tip },
+        ]},
+        { day: '전신 C (금) — 혼합', exercises: [
+          { name: lm[0].name, sets:'3세트', reps:'10회', intensity: kg(lp1rm,p+5), rest:'90초', tip: lm[0].tip + ' (최고 중량)' },
+          { name: cm[1].name, sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초', tip: cm[1].tip },
+          { name: bm[1].name, sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초', tip: bm[1].tip },
+          { name: sh[1].name, sets:'3세트', reps:'15회', intensity:'가벼운 덤벨',   rest:'45초', tip: sh[1].tip },
+          { name: cf[1].name, sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초', tip: cf[1].tip },
+          { name: co[0].name, sets:'3세트', reps:'40초', intensity:'체중',          rest:'30초', tip: co[0].tip },
+        ]},
+      ];
+
+    } else if (lvIdx === 2) {
+      // ══ LEVEL 3: 중급 — 상체/하체/전신 분할 (주 3회) ══
+      // NSCA: 70-85% 1RM, 3-4세트, 6-12회, DUP 적용
+      // 머신 + 프리웨이트 혼합, 약점 보강 포함
+      const lm  = pick(DB.lowerMachine, 4, 0);
+      const cf  = pick(DB.chestFree,    2, 10);
+      const cm  = pick(DB.chestMachine, 1, 20);
+      const bm  = pick(DB.backMachine,  2, 30);
+      const bf  = pick(DB.backFree,     2, 40);
+      const sh  = pick(DB.shoulder,     2, 50);
+      const bi  = pick(DB.bicep,        1, 60);
+      const tri = pick(DB.tricep,       1, 70);
+      const co  = pick(DB.core,         2, 80);
+      return [
+        {
+          day: '하체 (월) — 머신 + 프리웨이트',
+          exercises: [
+            { name:'파워 레그프레스 (머신)',  sets:'4세트', reps:'10회', intensity: kg(lp1rm,p),   rest:'90초',  tip: DB.lowerMachine[0].tip },
+            { name:'핵 스쿼트 (머신)',        sets:'3세트', reps:'10회', intensity:'중강도',        rest:'90초',  tip: DB.lowerMachine[1].tip },
+            { name: lm[2].name,              sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초',  tip: lm[2].tip },
+            { name: lm[3].name,              sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초',  tip: lm[3].tip },
+            { name:'카프레이즈 (스탠딩)',     sets:'3세트', reps:'20회', intensity:'체중',          rest:'30초',  tip: DB.lowerFree[8].tip },
+            ...(weakLower ? [{ name:'✅ 하체보강: ' + DB.lowerFree[0].name, sets:'2세트', reps:'15회', intensity: kg(lp1rm,p-10), rest:'60초', tip: DB.lowerFree[0].tip }] : []),
+          ]
+        },
+        {
+          day: '상체 (수) — 머신 + 프리웨이트',
+          exercises: [
+            { name: cf[0].name,  sets:'4세트', reps:'10회', intensity: kg(bp1rm,p),   rest:'90초',  tip: cf[0].tip },
+            { name: bm[0].name,  sets:'4세트', reps:'10회', intensity:'중강도',        rest:'90초',  tip: bm[0].tip },
+            { name: cm[0].name,  sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초',  tip: cm[0].tip },
+            { name: bm[1].name,  sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초',  tip: bm[1].tip },
+            { name: sh[0].name,  sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초',  tip: sh[0].tip },
+            { name: bi[0].name,  sets:'3세트', reps:'12회', intensity:'중강도',        rest:'45초',  tip: bi[0].tip },
+            ...(weakUpper ? [{ name:'✅ 상체보강: ' + DB.chestFree[4].name, sets:'3세트', reps:'최대', intensity:'체중', rest:'60초', tip: DB.chestFree[4].tip }] : []),
+          ]
+        },
+        {
+          day: '전신 (금) — 볼륨 + 약점',
+          exercises: [
+            { name:'파워 레그프레스 (머신)',  sets:'3세트', reps:'12회', intensity: kg(lp1rm,p-5), rest:'90초',  tip:'볼륨 위주, 속도 일정하게' },
+            { name: bf[0].name,             sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초',  tip: bf[0].tip },
+            { name: sh[1].name,             sets:'3세트', reps:'15회', intensity:'가벼운 덤벨',   rest:'45초',  tip: sh[1].tip },
+            { name: tri[0].name,            sets:'3세트', reps:'12회', intensity:'중강도',        rest:'45초',  tip: tri[0].tip },
+            { name: co[0].name,             sets:'3세트', reps:'45초', intensity:'체중',          rest:'30초',  tip: co[0].tip },
+            { name: co[1].name,             sets:'3세트', reps:'15회', intensity:'체중',          rest:'30초',  tip: co[1].tip },
+          ]
+        },
+      ];
+
+    } else if (lvIdx === 2) {
+      // ══ LEVEL 3: 중급 — 분할 (주 3회) ══
+      const lm  = pick(DB.lowerMachine, 4, 0);
+      const cf  = pick(DB.chestFree,    2, 10);
+      const cm  = pick(DB.chestMachine, 1, 20);
+      const bm  = pick(DB.backMachine,  2, 30);
+      const bf  = pick(DB.backFree,     2, 40);
+      const sh  = pick(DB.shoulder,     2, 50);
+      const bi  = pick(DB.bicep,        1, 60);
+      const tri = pick(DB.tricep,       1, 70);
+      const co  = pick(DB.core,         2, 80);
+
+      if (pattern === 'weak_lower' || pattern === 'strong_upper_weak_lower') {
+        return [
+          { day: '하체 A (월) — 집중 강화', exercises: [
+            { name:'파워 레그프레스 (머신)', sets:'5세트', reps:'10회', intensity: kg(lp1rm,p), rest:'90초', tip:'하체 집중 — 주 2회 훈련' },
+            { name:'핵 스쿼트 (머신)',       sets:'4세트', reps:'10회', intensity:'중강도',      rest:'90초', tip: DB.lowerMachine[1].tip },
+            { name: lm[2].name,            sets:'3세트', reps:'12회', intensity:'중강도',      rest:'60초', tip: lm[2].tip },
+            { name: DB.lowerFree[3].name,  sets:'3세트', reps:'12회', intensity:'체중',        rest:'45초', tip: DB.lowerFree[3].tip },
+            { name: co[0].name,            sets:'3세트', reps:'45초', intensity:'체중',        rest:'30초', tip: co[0].tip },
+          ]},
+          { day: '상체 (수)', exercises: [
+            { name: cf[0].name, sets:'4세트', reps:'10회', intensity: kg(bp1rm,p), rest:'90초', tip: cf[0].tip },
+            { name: bm[0].name, sets:'4세트', reps:'10회', intensity:'중강도',      rest:'90초', tip: bm[0].tip },
+            { name: sh[0].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'60초', tip: sh[0].tip },
+            { name: bi[0].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'45초', tip: bi[0].tip },
+            { name: tri[0].name,sets:'3세트', reps:'12회', intensity:'중강도',      rest:'45초', tip: tri[0].tip },
+          ]},
+          { day: '하체 B (금) — 볼륨', exercises: [
+            { name:'파워 레그프레스 (발 높게)', sets:'4세트', reps:'12회', intensity: kg(lp1rm,p-10), rest:'90초', tip: DB.lowerMachine[2].tip },
+            { name: lm[3].name,               sets:'3세트', reps:'12회', intensity:'중강도',          rest:'60초', tip: lm[3].tip },
+            ...(isFemale ? femaleGluteBlock('3세트') : [
+              { name: DB.lowerFree[3].name, sets:'3세트', reps:'12회', intensity:'체중', rest:'45초', tip: DB.lowerFree[3].tip },
+              { name: DB.lowerFree[7].name, sets:'3세트', reps:'20회', intensity:'체중', rest:'30초', tip: DB.lowerFree[7].tip },
+            ]),
+            { name: co[0].name, sets:'3세트', reps:'45초', intensity:'체중', rest:'30초', tip: co[0].tip },
+          ]},
+        ];
+      }
+      if (pattern === 'weak_upper' || pattern === 'strong_lower_weak_upper') {
+        return [
+          { day: '상체 A (월) — 집중 강화', exercises: [
+            { name: cf[0].name,           sets:'5세트', reps:'8회',  intensity: kg(bp1rm,p),  rest:'120초', tip:'상체 집중 — 고볼륨' },
+            { name: bm[0].name,           sets:'5세트', reps:'8회',  intensity:'중~고강도',   rest:'120초', tip: bm[0].tip },
+            { name: cm[0].name,           sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초',  tip: cm[0].tip },
+            { name: bm[1].name,           sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초',  tip: bm[1].tip },
+            { name: DB.chestFree[4].name, sets:'3세트', reps:'최대', intensity:'체중',          rest:'60초',  tip:'최대 반복 기록' },
+          ]},
+          { day: '하체 (수)', exercises: [
+            { name:'파워 레그프레스 (머신)', sets:'4세트', reps:'10회', intensity: kg(lp1rm,p), rest:'90초', tip: DB.lowerMachine[0].tip },
+            { name:'핵 스쿼트 (머신)',       sets:'3세트', reps:'10회', intensity:'중강도',      rest:'90초', tip: DB.lowerMachine[1].tip },
+            { name: lm[2].name,            sets:'3세트', reps:'12회', intensity:'중강도',      rest:'60초', tip: lm[2].tip },
+            { name: DB.lowerFree[3].name,  sets:'3세트', reps:'12회', intensity:'체중',        rest:'45초', tip: DB.lowerFree[3].tip },
+            { name: co[0].name,            sets:'3세트', reps:'45초', intensity:'체중',        rest:'30초', tip: co[0].tip },
+          ]},
+          { day: '상체 B (금) — 볼륨', exercises: [
+            { name: cf[1].name,           sets:'4세트', reps:'10회', intensity: kg(bp1rm,p),  rest:'90초',  tip: cf[1].tip },
+            { name: bf[0].name,           sets:'4세트', reps:'10회', intensity:'중강도',       rest:'90초',  tip: bf[0].tip },
+            { name: sh[0].name,           sets:'3세트', reps:'12회', intensity:'중강도',       rest:'60초',  tip: sh[0].tip },
+            { name: bi[0].name,           sets:'3세트', reps:'12회', intensity:'중강도',       rest:'45초',  tip: bi[0].tip },
+            { name: tri[0].name,          sets:'3세트', reps:'12회', intensity:'중강도',       rest:'45초',  tip: tri[0].tip },
+            { name: DB.chestFree[4].name, sets:'2세트', reps:'최대', intensity:'체중',          rest:'60초',  tip:'마무리 최대 반복' },
+          ]},
+        ];
+      }
+      if (pattern === 'weak_cardio' || pattern === 'strength_no_cardio') {
+        return [
+          { day: '하체 (월)', exercises: [
+            { name:'파워 레그프레스 (머신)', sets:'4세트', reps:'10회', intensity: kg(lp1rm,p), rest:'90초', tip: DB.lowerMachine[0].tip },
+            { name:'핵 스쿼트 (머신)',       sets:'3세트', reps:'10회', intensity:'중강도',      rest:'90초', tip: DB.lowerMachine[1].tip },
+            { name: lm[2].name,            sets:'3세트', reps:'12회', intensity:'중강도',      rest:'60초', tip: lm[2].tip },
+            ...cardioFinishBlock(),
+          ]},
+          { day: '상체 (수)', exercises: [
+            { name: cf[0].name, sets:'4세트', reps:'10회', intensity: kg(bp1rm,p), rest:'90초', tip: cf[0].tip },
+            { name: bm[0].name, sets:'4세트', reps:'10회', intensity:'중강도',      rest:'90초', tip: bm[0].tip },
+            { name: sh[0].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'60초', tip: sh[0].tip },
+            { name: bi[0].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'45초', tip: bi[0].tip },
+            ...cardioFinishBlock(),
+          ]},
+          { day: '전신 (금)', exercises: [
+            { name:'파워 레그프레스 (머신)', sets:'3세트', reps:'12회', intensity: kg(lp1rm,p-5), rest:'90초', tip:'볼륨 위주' },
+            { name: bf[0].name,            sets:'3세트', reps:'12회', intensity:'중강도',         rest:'60초', tip: bf[0].tip },
+            { name: co[0].name,            sets:'3세트', reps:'45초', intensity:'체중',           rest:'30초', tip: co[0].tip },
+            ...cardioFinishBlock(),
+          ]},
+        ];
+      }
+      if (pattern === 'weak_endur' || pattern === 'weak_cardio_endur') {
+        return [
+          { day: '하체 (월)', exercises: [
+            { name:'파워 레그프레스 (머신)', sets:'4세트', reps:'12회', intensity: kg(lp1rm,p), rest:'90초', tip: DB.lowerMachine[0].tip },
+            { name: lm[1].name,            sets:'3세트', reps:'15회', intensity:'중강도',       rest:'45초', tip: lm[1].tip + ' (짧은 휴식)' },
+            { name: co[0].name,            sets:'3세트', reps:'45초', intensity:'체중',         rest:'30초', tip: co[0].tip },
+          ]},
+          { day: '지구력 서킷 (수)', exercises: [
+            ...endurBoostBlock(),
+            { name: cm[0].name, sets:'3세트', reps:'15회', intensity:'중강도', rest:'45초', tip: cm[0].tip },
+            { name: bm[0].name, sets:'3세트', reps:'15회', intensity:'중강도', rest:'45초', tip: bm[0].tip },
+          ]},
+          { day: '상체 + 지구력 (금)', exercises: [
+            { name: cf[0].name, sets:'4세트', reps:'10회', intensity: kg(bp1rm,p), rest:'90초', tip: cf[0].tip },
+            { name: bm[0].name, sets:'4세트', reps:'10회', intensity:'중강도',      rest:'90초', tip: bm[0].tip },
+            { name: sh[0].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'45초', tip: sh[0].tip },
+            ...endurBoostBlock(),
+          ]},
+        ];
+      }
+      if (isFemale && pattern === 'balanced') {
+        return [
+          { day: '하체 A (월) — 전면', exercises: [
+            { name:'파워 레그프레스 (머신)', sets:'4세트', reps:'10회', intensity: kg(lp1rm,p), rest:'90초', tip: DB.lowerMachine[0].tip },
+            { name:'핵 스쿼트 (머신)',       sets:'3세트', reps:'10회', intensity:'중강도',      rest:'90초', tip: DB.lowerMachine[1].tip },
+            { name: lm[2].name,            sets:'3세트', reps:'12회', intensity:'중강도',      rest:'60초', tip: lm[2].tip },
+            { name: DB.lowerFree[3].name,  sets:'3세트', reps:'12회', intensity:'체중',        rest:'45초', tip: DB.lowerFree[3].tip },
+            { name:'카프레이즈 (스탠딩)',   sets:'3세트', reps:'20회', intensity:'체중',        rest:'30초', tip: DB.lowerFree[8].tip },
+          ]},
+          { day: '상체 (수)', exercises: [
+            { name: cf[0].name, sets:'4세트', reps:'10회', intensity: kg(bp1rm,p), rest:'90초', tip: cf[0].tip },
+            { name: bm[0].name, sets:'4세트', reps:'10회', intensity:'중강도',      rest:'90초', tip: bm[0].tip },
+            { name: sh[0].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'60초', tip: sh[0].tip },
+            { name: bi[0].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'45초', tip: bi[0].tip },
+            { name: co[0].name, sets:'3세트', reps:'45초', intensity:'체중',        rest:'30초', tip: co[0].tip },
+          ]},
+          { day: '하체 B (금) — 후면·둔근', exercises: [
+            ...femaleGluteBlock('4세트'),
+            { name: lm[3].name, sets:'3세트', reps:'12회', intensity:'중강도', rest:'60초', tip: lm[3].tip },
+            { name: co[1].name, sets:'3세트', reps:'15회', intensity:'체중',   rest:'30초', tip: co[1].tip },
+          ]},
+        ];
+      }
+      // 기본 (balanced, 남성)
+      return [
+        { day: '하체 (월)', exercises: [
+          { name:'파워 레그프레스 (머신)', sets:'4세트', reps:'10회', intensity: kg(lp1rm,p),   rest:'90초', tip: DB.lowerMachine[0].tip },
+          { name:'핵 스쿼트 (머신)',       sets:'3세트', reps:'10회', intensity:'중강도',        rest:'90초', tip: DB.lowerMachine[1].tip },
+          { name: lm[2].name,            sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초', tip: lm[2].tip },
+          { name: lm[3].name,            sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초', tip: lm[3].tip },
+          { name:'카프레이즈 (스탠딩)',   sets:'3세트', reps:'20회', intensity:'체중',          rest:'30초', tip: DB.lowerFree[8].tip },
+        ]},
+        { day: '상체 (수)', exercises: [
+          { name: cf[0].name, sets:'4세트', reps:'10회', intensity: kg(bp1rm,p), rest:'90초', tip: cf[0].tip },
+          { name: bm[0].name, sets:'4세트', reps:'10회', intensity:'중강도',      rest:'90초', tip: bm[0].tip },
+          { name: cm[0].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'60초', tip: cm[0].tip },
+          { name: bm[1].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'60초', tip: bm[1].tip },
+          { name: sh[0].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'60초', tip: sh[0].tip },
+          { name: bi[0].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'45초', tip: bi[0].tip },
+        ]},
+        { day: '전신 (금)', exercises: [
+          { name:'파워 레그프레스 (머신)', sets:'3세트', reps:'12회', intensity: kg(lp1rm,p-5), rest:'90초', tip:'볼륨 위주' },
+          { name: bf[0].name,            sets:'3세트', reps:'12회', intensity:'중강도',         rest:'60초', tip: bf[0].tip },
+          { name: sh[1].name,            sets:'3세트', reps:'15회', intensity:'가벼운 덤벨',    rest:'45초', tip: sh[1].tip },
+          { name: tri[0].name,           sets:'3세트', reps:'12회', intensity:'중강도',         rest:'45초', tip: tri[0].tip },
+          { name: co[0].name,            sets:'3세트', reps:'45초', intensity:'체중',           rest:'30초', tip: co[0].tip },
+          { name: co[1].name,            sets:'3세트', reps:'15회', intensity:'체중',           rest:'30초', tip: co[1].tip },
+        ]},
+      ];
+
+    } else {
+      // ══ LEVEL 4-5: 상급 — 4분할 (주 4회) ══
+      const cf  = pick(DB.chestFree,    3, 0);
+      const bf  = pick(DB.backFree,     3, 10);
+      const bm  = pick(DB.backMachine,  1, 20);
+      const sh  = pick(DB.shoulder,     3, 30);
+      const bi  = pick(DB.bicep,        2, 40);
+      const tri = pick(DB.tricep,       2, 50);
+      const lm  = pick(DB.lowerMachine, 3, 60);
+      const co  = pick(DB.core,         2, 70);
+
+      // 패턴: 하체 약 → 하체 주 3회
+      if (pattern === 'weak_lower' || pattern === 'strong_upper_weak_lower') {
+        return [
+          { day: '하체 A (월) — 전면 집중', exercises: [
+            { name:'바벨 백 스쿼트',           sets:'5세트', reps:'6회',  intensity:'고강도 (RPE 8)', rest:'150초', tip: DB.lowerFree[0].tip },
+            { name:'파워 레그프레스 (머신)',    sets:'4세트', reps:'10회', intensity: kg(lp1rm,p),    rest:'90초',  tip:'하체 집중 강화' },
+            { name: lm[1].name,               sets:'3세트', reps:'12회', intensity:'중강도',         rest:'60초',  tip: lm[1].tip },
+            { name: DB.lowerFree[3].name,     sets:'3세트', reps:'12회', intensity:'체중',           rest:'45초',  tip: DB.lowerFree[3].tip },
+            { name:'카프레이즈 (스탠딩)',       sets:'4세트', reps:'15회', intensity:'중강도',         rest:'45초',  tip: DB.lowerFree[8].tip },
+          ]},
+          { day: '상체 (화)', exercises: [
+            { name: cf[0].name, sets:'4세트', reps:'8회',  intensity: kg(bp1rm,p),  rest:'120초', tip: cf[0].tip },
+            { name: bf[0].name, sets:'4세트', reps:'8회',  intensity:'중~고강도',   rest:'90초',  tip: bf[0].tip },
+            { name: sh[0].name, sets:'3세트', reps:'10회', intensity:'중강도',       rest:'60초',  tip: sh[0].tip },
+            { name: bi[0].name, sets:'3세트', reps:'10회', intensity:'중강도',       rest:'45초',  tip: bi[0].tip },
+            { name: tri[0].name,sets:'3세트', reps:'10회', intensity:'중강도',       rest:'45초',  tip: tri[0].tip },
+          ]},
+          { day: '하체 B (목) — 후면', exercises: [
+            { name:'핵 스쿼트 (머신)',          sets:'4세트', reps:'10회', intensity:'중~고강도', rest:'90초', tip: DB.lowerMachine[1].tip },
+            { name:'파워 레그프레스 (발 높게)', sets:'3세트', reps:'12회', intensity: kg(lp1rm,p-10), rest:'90초', tip: DB.lowerMachine[2].tip },
+            { name: lm[2].name,               sets:'4세트', reps:'10회', intensity:'중강도',    rest:'60초', tip: lm[2].tip },
+            ...(isFemale ? femaleGluteBlock('3세트') : [
+              { name: DB.lowerFree[3].name, sets:'3세트', reps:'12회', intensity:'체중', rest:'45초', tip: DB.lowerFree[3].tip },
+              { name: DB.lowerFree[4].name, sets:'3세트', reps:'10회', intensity:'중강도', rest:'60초', tip: DB.lowerFree[4].tip },
+            ]),
+          ]},
+          { day: '하체 C + 코어 (토)', exercises: [
+            { name:'파워 레그프레스 (머신)',    sets:'3세트', reps:'15회', intensity: kg(lp1rm,p-15), rest:'60초', tip:'지구력 세트 — 가벼운 중량 고반복' },
+            { name: DB.lowerFree[5].name,     sets:'3세트', reps:'12회', intensity:'체중',           rest:'45초', tip: DB.lowerFree[5].tip },
+            { name: co[0].name,               sets:'4세트', reps:'60초', intensity:'체중',           rest:'30초', tip: co[0].tip },
+            { name: co[1].name,               sets:'3세트', reps:'20회', intensity:'체중',           rest:'30초', tip: co[1].tip },
+          ]},
+        ];
+      }
+
+      // 패턴: 상체 약 → 상체 주 3회
+      if (pattern === 'weak_upper' || pattern === 'strong_lower_weak_upper') {
+        return [
+          { day: '상체 A (월) — 가슴·등 집중', exercises: [
+            { name: cf[0].name,           sets:'5세트', reps:'6회',  intensity: kg(bp1rm,p),  rest:'150초', tip:'상체 집중 강화' },
+            { name: bf[0].name,           sets:'5세트', reps:'6회',  intensity:'고강도',       rest:'150초', tip: bf[0].tip },
+            { name: cf[1].name,           sets:'3세트', reps:'10회', intensity:'중강도',       rest:'60초',  tip: cf[1].tip },
+            { name: bm[0].name,           sets:'3세트', reps:'10회', intensity:'중강도',       rest:'60초',  tip: bm[0].tip },
+            { name: DB.chestFree[4].name, sets:'3세트', reps:'최대', intensity:'체중',          rest:'60초',  tip:'최대 반복 기록' },
+          ]},
+          { day: '하체 (화)', exercises: [
+            { name:'바벨 백 스쿼트',           sets:'4세트', reps:'8회',  intensity:'중~고강도', rest:'120초', tip: DB.lowerFree[0].tip },
+            { name:'파워 레그프레스 (머신)',    sets:'4세트', reps:'10회', intensity: kg(lp1rm,p),rest:'90초',  tip: DB.lowerMachine[0].tip },
+            { name: lm[1].name,               sets:'3세트', reps:'10회', intensity:'중강도',    rest:'60초',  tip: lm[1].tip },
+            { name:'카프레이즈 (스탠딩)',       sets:'4세트', reps:'15회', intensity:'중강도',    rest:'45초',  tip: DB.lowerFree[8].tip },
+            { name: co[0].name,               sets:'3세트', reps:'60초', intensity:'체중',      rest:'30초',  tip: co[0].tip },
+          ]},
+          { day: '상체 B (목) — 어깨·팔', exercises: [
+            { name: sh[0].name,  sets:'4세트', reps:'8회',  intensity:'중~고강도', rest:'90초',  tip: sh[0].tip },
+            { name: sh[1].name,  sets:'3세트', reps:'12회', intensity:'중강도',    rest:'60초',  tip: sh[1].tip },
+            { name: bi[0].name,  sets:'4세트', reps:'10회', intensity:'중강도',    rest:'45초',  tip: bi[0].tip },
+            { name: tri[0].name, sets:'4세트', reps:'10회', intensity:'중강도',    rest:'45초',  tip: tri[0].tip },
+            { name: bi[1].name,  sets:'3세트', reps:'12회', intensity:'중강도',    rest:'45초',  tip: bi[1].tip },
+          ]},
+          { day: '상체 C + 하체 (토)', exercises: [
+            { name: cf[2].name,  sets:'4세트', reps:'10회', intensity:'중강도',       rest:'90초',  tip: cf[2].tip },
+            { name: bf[1].name,  sets:'4세트', reps:'10회', intensity:'중강도',       rest:'90초',  tip: bf[1].tip },
+            { name:'파워 레그프레스 (머신)',sets:'3세트', reps:'12회', intensity: kg(lp1rm,p-10), rest:'90초', tip:'보조 하체' },
+            { name: co[1].name,  sets:'3세트', reps:'20회', intensity:'체중',          rest:'30초',  tip: co[1].tip },
+          ]},
+        ];
+      }
+
+      // 패턴: 심폐 약
+      if (pattern === 'weak_cardio' || pattern === 'strength_no_cardio') {
+        return [
+          { day: '하체 A (월)', exercises: [
+            { name:'바벨 백 스쿼트',        sets:'4세트', reps:'8회',  intensity:'중~고강도', rest:'120초', tip: DB.lowerFree[0].tip },
+            { name:'파워 레그프레스 (머신)',sets:'4세트', reps:'10회', intensity: kg(lp1rm,p),rest:'90초',  tip: DB.lowerMachine[0].tip },
+            { name: lm[1].name,           sets:'3세트', reps:'10회', intensity:'중강도',    rest:'60초',  tip: lm[1].tip },
+            ...cardioFinishBlock(),
+          ]},
+          { day: '상체 A (화)', exercises: [
+            { name: cf[0].name, sets:'4세트', reps:'8회',  intensity: kg(bp1rm,p), rest:'120초', tip: cf[0].tip },
+            { name: bf[0].name, sets:'4세트', reps:'8회',  intensity:'중~고강도',  rest:'90초',  tip: bf[0].tip },
+            { name: sh[0].name, sets:'3세트', reps:'10회', intensity:'중강도',      rest:'60초',  tip: sh[0].tip },
+            ...cardioFinishBlock(),
+          ]},
+          { day: '하체 B (목)', exercises: [
+            { name:'핵 스쿼트 (머신)',      sets:'4세트', reps:'10회', intensity:'중~고강도', rest:'90초', tip: DB.lowerMachine[1].tip },
+            { name: lm[2].name,           sets:'3세트', reps:'12회', intensity:'중강도',    rest:'60초', tip: lm[2].tip },
+            { name: co[0].name,           sets:'3세트', reps:'60초', intensity:'체중',      rest:'30초', tip: co[0].tip },
+            ...cardioFinishBlock(),
+          ]},
+          { day: '상체 B (토)', exercises: [
+            { name: cf[1].name,  sets:'4세트', reps:'10회', intensity:'중강도', rest:'90초',  tip: cf[1].tip },
+            { name: bf[1].name,  sets:'4세트', reps:'10회', intensity:'중강도', rest:'90초',  tip: bf[1].tip },
+            { name: sh[1].name,  sets:'3세트', reps:'15회', intensity:'중강도', rest:'45초',  tip: sh[1].tip },
+            { name: bi[0].name,  sets:'3세트', reps:'12회', intensity:'중강도', rest:'45초',  tip: bi[0].tip },
+            ...cardioFinishBlock(),
+          ]},
+        ];
+      }
+
+      // 패턴: 근지구력 약
+      if (pattern === 'weak_endur' || pattern === 'weak_cardio_endur') {
+        return [
+          { day: '하체 A (월)', exercises: [
+            { name:'바벨 백 스쿼트',        sets:'4세트', reps:'8회',  intensity:'중~고강도', rest:'120초', tip: DB.lowerFree[0].tip },
+            { name:'파워 레그프레스 (머신)',sets:'3세트', reps:'15회', intensity: kg(lp1rm,p-10), rest:'45초', tip:'짧은 휴식 — 지구력 강화' },
+            { name: co[0].name,           sets:'3세트', reps:'60초', intensity:'체중',      rest:'30초',  tip: co[0].tip },
+          ]},
+          { day: '상체 A + 지구력 (화)', exercises: [
+            { name: cf[0].name, sets:'4세트', reps:'8회',  intensity: kg(bp1rm,p), rest:'120초', tip: cf[0].tip },
+            { name: bf[0].name, sets:'4세트', reps:'8회',  intensity:'중~고강도',  rest:'90초',  tip: bf[0].tip },
+            ...endurBoostBlock(),
+          ]},
+          { day: '하체 B + 지구력 (목)', exercises: [
+            { name:'핵 스쿼트 (머신)',      sets:'4세트', reps:'10회', intensity:'중~고강도', rest:'90초', tip: DB.lowerMachine[1].tip },
+            { name: lm[2].name,           sets:'3세트', reps:'15회', intensity:'중강도',    rest:'45초', tip: lm[2].tip + ' (짧은 휴식)' },
+            ...endurBoostBlock(),
+          ]},
+          { day: '상체 B (토)', exercises: [
+            { name: cf[1].name,  sets:'4세트', reps:'10회', intensity:'중강도', rest:'90초',  tip: cf[1].tip },
+            { name: bf[1].name,  sets:'4세트', reps:'10회', intensity:'중강도', rest:'90초',  tip: bf[1].tip },
+            { name: sh[0].name,  sets:'3세트', reps:'12회', intensity:'중강도', rest:'60초',  tip: sh[0].tip },
+            { name: bi[0].name,  sets:'3세트', reps:'12회', intensity:'중강도', rest:'45초',  tip: bi[0].tip },
+            { name: tri[0].name, sets:'3세트', reps:'12회', intensity:'중강도', rest:'45초',  tip: tri[0].tip },
+          ]},
+        ];
+      }
+
+      // 여성 상급 (하체 주 3회)
+      if (isFemale && (pattern === 'balanced' || pattern === 'weak_both')) {
+        return [
+          { day: '하체 A (월) — 전면', exercises: [
+            { name:'바벨 백 스쿼트',        sets:'4세트', reps:'8회',  intensity:'중~고강도', rest:'120초', tip: DB.lowerFree[0].tip },
+            { name:'파워 레그프레스 (머신)',sets:'4세트', reps:'10회', intensity: kg(lp1rm,p),rest:'90초',  tip: DB.lowerMachine[0].tip },
+            { name: lm[1].name,           sets:'3세트', reps:'12회', intensity:'중강도',    rest:'60초',  tip: lm[1].tip },
+            { name: DB.lowerFree[3].name, sets:'3세트', reps:'12회', intensity:'체중',      rest:'45초',  tip: DB.lowerFree[3].tip },
+            { name:'카프레이즈 (스탠딩)', sets:'4세트', reps:'15회', intensity:'중강도',    rest:'45초',  tip: DB.lowerFree[8].tip },
+          ]},
+          { day: '상체 A (화)', exercises: [
+            { name: cf[0].name, sets:'4세트', reps:'8회',  intensity: kg(bp1rm,p), rest:'120초', tip: cf[0].tip },
+            { name: bf[0].name, sets:'4세트', reps:'8회',  intensity:'중~고강도',  rest:'90초',  tip: bf[0].tip },
+            { name: sh[0].name, sets:'3세트', reps:'10회', intensity:'중강도',      rest:'60초',  tip: sh[0].tip },
+            { name: bi[0].name, sets:'3세트', reps:'10회', intensity:'중강도',      rest:'45초',  tip: bi[0].tip },
+            { name: co[0].name, sets:'3세트', reps:'60초', intensity:'체중',        rest:'30초',  tip: co[0].tip },
+          ]},
+          { day: '하체 B (목) — 후면·둔근', exercises: [
+            ...femaleGluteBlock('4세트'),
+            { name: lm[2].name, sets:'4세트', reps:'10회', intensity:'중강도', rest:'60초', tip: lm[2].tip },
+            { name: DB.lowerFree[4].name, sets:'3세트', reps:'10회', intensity:'중강도', rest:'60초', tip: DB.lowerFree[4].tip },
+          ]},
+          { day: '상체 B + 코어 (토)', exercises: [
+            { name: cf[1].name,  sets:'4세트', reps:'10회', intensity:'중강도', rest:'90초',  tip: cf[1].tip },
+            { name: bf[1].name,  sets:'4세트', reps:'10회', intensity:'중강도', rest:'90초',  tip: bf[1].tip },
+            { name: sh[1].name,  sets:'3세트', reps:'15회', intensity:'중강도', rest:'45초',  tip: sh[1].tip },
+            { name: co[0].name,  sets:'3세트', reps:'60초', intensity:'체중',   rest:'30초',  tip: co[0].tip },
+            { name: co[1].name,  sets:'3세트', reps:'20회', intensity:'체중',   rest:'30초',  tip: co[1].tip },
+          ]},
+        ];
+      }
+
+      // 기본 (balanced, 남성)
+      return [
+        { day: '하체 A (월) — 프리웨이트 + 머신', exercises: [
+          { name:'바벨 백 스쿼트',           sets:'4세트', reps:'8회',  intensity:'중~고강도 (RPE 8)', rest:'120초', tip: DB.lowerFree[0].tip },
+          { name:'파워 레그프레스 (머신)',    sets:'4세트', reps:'10회', intensity: kg(lp1rm,p),       rest:'90초',  tip: DB.lowerMachine[0].tip },
+          { name: lm[1].name,               sets:'3세트', reps:'10회', intensity:'고강도',            rest:'60초',  tip: lm[1].tip },
+          { name:'원 레그 데드리프트',        sets:'3세트', reps:'10회', intensity:'중강도',            rest:'90초',  tip: DB.lowerFree[4].tip },
+          { name:'카프레이즈 (스탠딩)',       sets:'4세트', reps:'15회', intensity:'중강도',            rest:'45초',  tip: DB.lowerFree[8].tip },
+        ]},
+        { day: '상체 A (화) — 가슴·등', exercises: [
+          { name: cf[0].name,  sets:'4세트', reps:'8회',  intensity: kg(bp1rm,p),  rest:'120초', tip: cf[0].tip },
+          { name: bf[0].name,  sets:'4세트', reps:'8회',  intensity:'중~고강도',   rest:'90초',  tip: bf[0].tip },
+          { name: cf[1].name,  sets:'3세트', reps:'10회', intensity:'중강도',      rest:'60초',  tip: cf[1].tip },
+          { name: bm[0].name,  sets:'3세트', reps:'10회', intensity:'중강도',      rest:'60초',  tip: bm[0].tip },
+          { name: bi[0].name,  sets:'3세트', reps:'10회', intensity:'중강도',      rest:'45초',  tip: bi[0].tip },
+          { name: tri[0].name, sets:'3세트', reps:'10회', intensity:'중강도',      rest:'45초',  tip: tri[0].tip },
+        ]},
+        { day: '하체 B (목) — 머신 볼륨', exercises: [
+          { name:'핵 스쿼트 (머신)',          sets:'4세트', reps:'10회', intensity:'중~고강도',     rest:'90초',  tip: DB.lowerMachine[1].tip },
+          { name:'파워 레그프레스 (발 높게)', sets:'3세트', reps:'12회', intensity: kg(lp1rm,p-10),rest:'90초',  tip: DB.lowerMachine[2].tip },
+          { name: lm[2].name,               sets:'4세트', reps:'10회', intensity:'중강도',        rest:'60초',  tip: lm[2].tip },
+          { name: DB.lowerMachine[4].name,  sets:'3세트', reps:'12회', intensity:'중강도',        rest:'60초',  tip: DB.lowerMachine[4].tip },
+          { name: co[0].name,               sets:'3세트', reps:'60초', intensity:'체중',          rest:'30초',  tip: co[0].tip },
+        ]},
+        { day: '상체 B (토) — 어깨·팔', exercises: [
+          { name: cf[2].name,  sets:'4세트', reps:'10회', intensity:'중강도',      rest:'90초',  tip: cf[2].tip },
+          { name: bf[1].name,  sets:'4세트', reps:'10회', intensity:'중강도',      rest:'90초',  tip: bf[1].tip },
+          { name: sh[0].name,  sets:'3세트', reps:'10회', intensity:'중강도',      rest:'60초',  tip: sh[0].tip },
+          { name: sh[1].name,  sets:'3세트', reps:'15회', intensity:'가벼운 덤벨', rest:'45초',  tip: sh[1].tip },
+          { name: bi[1].name,  sets:'3세트', reps:'12회', intensity:'중강도',      rest:'45초',  tip: bi[1].tip },
+          { name: tri[1].name, sets:'3세트', reps:'12회', intensity:'중강도',      rest:'45초',  tip: tri[1].tip },
+        ]},
+      ];
+    }
+  }
+
+  // ── 주차별 요약 (운동표 제거, 강도/포커스만) ──
+  const weekly_progression = [
+    { week:'1주차', focus:'적응기',      intensity: cfg.pct[0]+'%', cardioMin: Math.round(cfg.cMin*0.70)+'분', note:'동작 숙달 & 자세 교정에 집중. 무게보다 자세가 우선입니다.' },
+    { week:'2주차', focus:'기초 강화',   intensity: cfg.pct[1]+'%', cardioMin: Math.round(cfg.cMin*0.85)+'분', note:'자세가 익숙해지면 중량을 조금씩 올려보세요. 3세트 완료 시 다음 주 증량 신호입니다.' },
+    { week:'3주차', focus:'강도 증가',   intensity: cfg.pct[2]+'%', cardioMin: cfg.cMin+'분',                  note:'마지막 2~3회가 힘들어야 적정 중량입니다. 유산소 목표 시간을 달성하세요.' },
+    { week:'4주차', focus:'피크 & 재평가', intensity: cfg.pct[3]+'%', cardioMin: cfg.cMin+'분',                note:'이달 최고 강도로 마무리합니다. 다음 달 재측정으로 변화를 확인하세요.' },
+  ];
+
+  // ── 유산소 ──
+  const cardio = {
+    frequency: '주 ' + cfg.cDays + '회',
+    type: cfg.cardioType,
+    zone: cfg.zone,
+    targetHR: cfg.zHR,
+    duration: cfg.cMin + '분',
+    structure: lvIdx <= 1
+      ? '준비운동 5분 → 본운동 ' + cfg.cMin + '분 → 정리운동 5분'
+      : lvIdx <= 3
+      ? '준비운동 5분 → 본운동 ' + cfg.cMin + '분 → 정리운동 5분'
+      : '준비운동 5분 → 인터벌 (고강도 1분 + 저강도 1분 반복) ' + (cfg.cMin-10) + '분 → 정리 5분',
+    intensity_note: cfg.note
+  };
+
+  // ── 주의사항 ──
+  const notesList = [];
+  if (weakLower)  notesList.push('하체 근력이 기준 이하입니다 — 레그프레스 세트 수를 우선 확보하세요.');
+  if (weakUpper)  notesList.push('상체 근력 보강이 필요합니다 — 체스트프레스·랫풀다운 중량을 점진적으로 늘리세요.');
+  if (weakCardio) notesList.push('심폐 회복력이 낮습니다 — 운동 후 1분간 심박수가 얼마나 내려오는지 측정해보세요.');
+  if (weakEndur)  notesList.push('근지구력 향상이 필요합니다 — 유산소 후 푸시업·크런치 마무리를 추가하세요.');
+  notesList.push('운동 전 5~10분 동적 스트레칭(팔돌리기, 레그스윙), 운동 후 5~10분 정적 스트레칭 필수.');
+  notesList.push('단백질 섭취: 체중 1kg당 1.6~2.0g 목표 (예: 70kg → 하루 112~140g).');
+  notesList.push('수면 7~8시간 확보 — 근육 회복의 70%는 수면 중 이루어집니다.');
+  notesList.push('통증(근육통 제외)이 느껴지면 즉시 중단하고 전문가 상담을 받으세요.');
+
+  return {
+    schedule: getSchedule(),
+    patternLabel,
+    strength: { frequency:'주 '+cfg.wDays+'회', duration: lvIdx<=1?'45분':lvIdx<=2?'55분':'65분', split:cfg.split, sessions:makeSessions(cfg.pct[0]) },
+    cardio: getCardioRx(),
+    weekly_progression,
+    notes: getNotes()
+  };
+}
+
+
+</script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const r1=v=>Math.round(v*10)/10;
+const uid8=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const DOW=['일','월','화','수','목','금','토'];
+const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);return y+'.'+pad(m)+'.'+pad(d)+' ('+DOW[dt.getDay()]+')'};
+const shortD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return Number(m)+'/'+Number(d)};
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),2600)}
+
+/* ---------- evaluation logic (from 기존 체력평가 앱) ---------- */
+const LEVELS=[
+ {title:'LEVEL 1',msg:'체력 회복이 최우선이에요',detail:'전반적 근력과 대사가 저하된 상태예요. 가동성 훈련부터 시작해요.'},
+ {title:'LEVEL 2',msg:'일상 체력이 부족한 구간',detail:'쉽게 지치는 타입이에요. 주 3회 유산소와 기초 근력 훈련이 시급해요.'},
+ {title:'LEVEL 3',msg:'운동 효과가 나타나기 시작',detail:'평균 수준이에요. 약점 부위를 집중 보강해서 밸런스를 잡을 때예요.'},
+ {title:'LEVEL 4',msg:'몸이 운동을 잘 받아들여요',detail:'훌륭한 컨디션이에요. 고강도 인터벌이나 스트렝스로 한계를 넘어봐요.'},
+ {title:'LEVEL 5',msg:'최상위 체력 수준이에요',detail:'상위권 체력이에요. 부상 방지와 기능성 트레이닝에 집중할 단계예요.'}
+];
+function gPush(v,g,a){if(g==='남'){if(a<30)return v>=36?1:v>=29?2:v>=22?3:v>=17?4:5;if(a<40)return v>=30?1:v>=24?2:v>=17?3:v>=13?4:5;if(a<50)return v>=25?1:v>=20?2:v>=13?3:v>=10?4:5;if(a<60)return v>=21?1:v>=15?2:v>=10?3:v>=7?4:5;return v>=18?1:v>=12?2:v>=8?3:v>=5?4:5}
+ if(a<30)return v>=30?1:v>=21?2:v>=15?3:v>=10?4:5;if(a<40)return v>=27?1:v>=20?2:v>=13?3:v>=8?4:5;if(a<50)return v>=24?1:v>=15?2:v>=11?3:v>=5?4:5;if(a<60)return v>=21?1:v>=11?2:v>=7?3:v>=2?4:5;return v>=17?1:v>=12?2:v>=5?3:v>=2?4:5}
+const gBf=(v,g)=>g==='남'?(v<=10?1:v<=15?2:v<=20?3:v<=25?4:5):(v<=18?1:v<=23?2:v<=28?3:v<=33?4:5);
+const gLow=(v,g)=>g==='남'?(v>=2.8?1:v>=2.2?2:v>=1.8?3:v>=1.4?4:5):(v>=2.0?1:v>=1.6?2:v>=1.2?3:v>=0.9?4:5);
+const gUp=(v,g)=>g==='남'?(v>=1.2?1:v>=1.0?2:v>=0.8?3:v>=0.6?4:5):(v>=0.8?1:v>=0.6?2:v>=0.5?3:v>=0.35?4:5);
+const gStep=h=>h<=0?3:h<=90?1:h<=100?2:h<=110?3:h<=120?4:5;
+const GL=['','우수','양호','보통','미흡','부족'];
+const oneRM=(w,r)=>w>0&&r>0?(r===1?w:w/(1.0278-0.0278*r)):0;
+
+function acsm(a,d,s){
+ if(!a){ if(!d&&!s)return ['safe','현재 비활동적이지만 질환·증상이 없어요.\n가벼운~중강도 운동을 바로 시작할 수 있어요. 2~4주 적응기 후 점진적으로 강도를 올려요.'];
+  return ['warn','비활동적이면서 질환 또는 증상이 있어요.\n운동 시작 전 의료진의 승인이 필요해요. 승인 후 저강도부터 시작하고 혈압·심박을 확인해요.']}
+ if(s)return ['danger','활동적이지만 운동 중 증상이 있어요.\n운동을 멈추고 의료진 정밀 검사를 받아야 해요. 승인 전까지 운동을 보류해요.'];
+ if(d)return ['warn','활동적이고 질환은 있지만 증상은 없어요.\n중강도 운동은 계속할 수 있어요. 고강도로 바꿀 때는 의료진 상담을 권해요.'];
+ return ['safe','활동적이고 질환·증상이 없어요.\n중강도와 고강도 운동 모두 안전하게 할 수 있어요.'];
+}
+
+function bodyType(g,w,bmi,bf,smm){
+ const bs=g==='남'?{good:15,avg:20,high:25}:{good:22,avg:28,high:33};
+ const ss=g==='남'?{high:w*0.45,low:w*0.37}:{high:w*0.37,low:w*0.30};
+ const bfGood=bf>0&&bf<=bs.good,bfNorm=bf>0&&bf<=bs.avg&&!bfGood,bfOver=bf>0&&bf<=bs.high&&!bfGood&&!bfNorm,bfHigh=bf>0&&bf>bs.high;
+ const bmiLow=bmi>0&&bmi<18.5,bmiNorm=bmi>=18.5&&bmi<23,bmiOvW=bmi>=23&&bmi<25,bmiObe=bmi>=25;
+ const smmHigh=smm>0&&smm>=ss.high,smmNorm=smm>0&&smm>=ss.low&&smm<ss.high,smmLow=smm>0&&smm<ss.low,noSmm=smm<=0;
+ const L=smmLow||noSmm,O=bfOver||bfHigh;
+ if(bmiLow){if(bfGood&&L)return '근육부족 저체중';if(bfGood&&smmNorm)return '마른 정상체형';if(bfGood&&smmHigh)return '근육형 저체중';if(bfNorm&&L)return '전반적 저체중';if(bfNorm&&smmNorm)return '저체중 보통체형';if(O)return '저체중 마른비만';return '저체중'}
+ if(bmiNorm){if(bfGood&&smmHigh)return '이상적 근육체형';if(bfGood&&smmNorm)return '이상적 체성분';if(bfGood&&L)return '체지방 우수 / 근육 부족';if(bfNorm&&smmHigh)return '근육 우수 / 체지방 관리 권장';if(bfNorm&&smmNorm)return '균형 체형';if(bfNorm&&L)return '근육 부족 체형';if(O&&smmHigh)return '근육형 마른비만';if(O&&smmNorm)return '마른비만 경계';if(O&&L)return '마른비만 (Skinny Fat)';return '정상 체형'}
+ if(bmiOvW){if(bfGood&&smmHigh)return '고근육 체형 (BMI 과대평가)';if(bfGood&&smmNorm)return '근육형 체형';if(bfGood&&L)return '체지방 양호 / 근육 보강 필요';if(bfNorm&&smmHigh)return '근육형 과체중';if(bfNorm)return '체중·체지방 관리 필요';if(O&&smmHigh)return '체지방 감소 필요 (근육은 우수)';if(O&&smmNorm)return '체지방 집중 감소 필요';if(O&&L)return '비만 진행형';return '과체중 경계'}
+ if(bmiObe){if(bfGood&&smmHigh)return '고중량 근육형 (운동선수형)';if(bfGood&&smmNorm)return '근육형 (BMI 과대평가)';if(bfGood&&L)return '체지방 양호 / 과체중';if(bfNorm&&smmHigh)return '근육형 과체중';if(bfNorm&&(smmNorm||noSmm))return '복합 관리 필요';if(bfNorm&&smmLow)return '근육 부족 비만';if(O&&smmHigh)return '고체지방 / 근육도 많음';if(O&&smmNorm)return '비만';if(O&&L)return '고도비만 / 근육 부족';return '비만'}
+ return '';
+}
+const ADVICE={'근육부족 저체중':'체중과 근육 모두 부족해요. 고단백 식단(체중×2.0~2.2g)과 전신 근력 운동을 최우선으로 해요.','마른 정상체형':'체지방은 낮고 근육은 적당하지만 체중이 낮아요. 하루 300kcal를 더 먹고 근력 운동을 꾸준히 해요.','근육형 저체중':'체지방이 낮고 근육이 있지만 전체 체중이 낮아요. 근력 훈련 강도를 높이고 식사량을 조금 늘려요.','전반적 저체중':'체중과 근육 모두 부족해요. 전신 근력 운동과 하루 300~500kcal 추가 섭취를 함께 해요.','저체중 보통체형':'체중은 낮지만 체지방·근육은 표준이에요. 근력 운동으로 근육을 늘리면 체중도 자연스럽게 올라가요.','저체중 마른비만':'체중은 낮지만 지방 비율이 높고 근육이 부족해요. 근력 운동이 최우선이고 고단백 식단을 함께 해요.','저체중':'체중이 낮아요. 칼로리와 단백질 섭취를 늘리고 근력 운동을 시작해요.','이상적 근육체형':'체지방·근육량·BMI 모두 최적이에요. 지금 상태를 유지하며 근력 향상에 집중해요.','이상적 체성분':'세 지표 모두 정상 범위예요. 지금 루틴을 유지하면서 강도를 점진적으로 올려요.','체지방 우수 / 근육 부족':'체지방은 낮지만 근육량이 부족해요. 근력 운동 볼륨을 늘리고 단백질 섭취를 확인해요.','근육 우수 / 체지방 관리 권장':'근육량은 좋지만 체지방이 조금 높아요. 유산소를 주 2~3회 더하면 체지방을 낮출 수 있어요.','균형 체형':'세 지표 모두 균형 잡혀 있어요. 근력과 유산소를 함께 해서 체지방을 조금 더 낮춰요.','근육 부족 체형':'체지방은 표준이지만 근육이 부족해요. 근력 운동을 주 3회 이상 하고 단백질 섭취를 늘려요.','근육형 마른비만':'근육량은 많지만 체지방도 높아요. 유산소와 식단으로 체지방을 줄이면 이상적인 체형이 돼요.','마른비만 경계':'BMI는 정상이지만 체지방이 높고 근육이 보통이에요. 근력 운동을 우선하고 유산소를 함께 해요.','마른비만 (Skinny Fat)':'겉보기엔 정상이지만 지방이 많고 근육이 매우 부족해요. 근력 운동이 핵심이고 식단 관리를 동시에 해요.','정상 체형':'체성분이 정상 범위예요. 꾸준한 운동으로 지금 상태를 유지해요.','고근육 체형 (BMI 과대평가)':'근육이 많아 BMI가 높게 나왔어요. 체지방률 기준으로 보면 체성분이 매우 좋아요.','근육형 체형':'BMI가 높지만 근육이 많은 덕분이에요. 체성분이 좋으니 근력 유지에 집중해요.','체지방 양호 / 근육 보강 필요':'체지방은 낮지만 근육이 부족해요. 근력 운동 볼륨을 늘려 근육량을 보강해요.','근육형 과체중':'근육량이 많아 체중이 높아요. 체지방은 표준이니 근력을 유지하면서 체중 변화를 확인해요.','체중·체지방 관리 필요':'체중과 체지방 모두 관리가 필요해요. 근력과 유산소를 함께 하고 식단 조절을 시작해요.','체지방 감소 필요 (근육은 우수)':'근육은 충분하지만 체지방이 높아요. 유산소 빈도를 늘리고 탄수화물 섭취를 조절해요.','체지방 집중 감소 필요':'체지방을 줄이는 게 최우선이에요. 유산소 주 4회 이상과 식단 조절을 함께 해요.','비만 진행형':'체중·체지방이 높고 근육이 부족해요. 저강도 유산소부터 시작해서 점진적으로 강도를 올려요.','과체중 경계':'체중 관리가 필요해요. 유산소와 근력 운동을 함께 해요.','고중량 근육형 (운동선수형)':'근육이 매우 많아 BMI가 높아요. 체성분이 좋으니 기능성 훈련과 부상 방지에 집중해요.','근육형 (BMI 과대평가)':'BMI가 높지만 근육 덕분이에요. 체성분은 양호해요.','체지방 양호 / 과체중':'체지방은 괜찮지만 전체 체중이 높아요. 근력을 유지하면서 가벼운 유산소를 더해요.','복합 관리 필요':'체중·체지방 모두 높아요. 수영, 자전거 같은 저충격 유산소부터 시작해요.','근육 부족 비만':'체중이 높고 근육이 부족해요. 근력 운동과 유산소를 동시에 해요.','고체지방 / 근육도 많음':'근육은 많지만 체지방도 높아요. 식단과 유산소로 체지방을 줄여요.','비만':'체중과 체지방을 줄이는 게 최우선이에요. 단계적으로 운동 강도를 올려요.','고도비만 / 근육 부족':'체중·체지방이 높고 근육이 부족해요. 의료진 상담 후 저강도 유산소부터 시작해요.'};
+
+/* axes order on radar: 체성분, 상체, 하체, 근지구력, 심폐  (old grade order: 하체, 상체, 푸시업, 심폐, 체지방) */
+const AX=['체성분','상체 근력','하체 근력','근지구력','심폐'];
+const AXI=[4,1,0,2,3];
+
+function analyze(inp,m){
+ const g=m.gender||'남',age=num(m.age)||30,h=num(m.height);
+ const w=num(inp.weight),bf=num(inp.bf),smm=num(inp.smm);
+ const bmi=w>0&&h>0?r1(w/((h/100)**2)):0;
+ const lpRaw=oneRM(num(inp.lpW),num(inp.lpR)),lpEff=lpRaw*Math.sin((num(inp.lpA)||45)*Math.PI/180);
+ const bp=oneRM(num(inp.bpW),num(inp.bpR));
+ const pu=num(inp.pu),step=num(inp.step),hr=num(inp.hr),su=num(inp.su),sq=num(inp.sq),bps=num(inp.bps),bpd=num(inp.bpd),waist=num(inp.waist);
+ const lR=w>0?lpEff/w:0,uR=w>0?bp/w:0;
+ const ready=w>0&&bf>0&&lpRaw>0&&bp>0&&pu>0&&step>0;
+ const grades=[gLow(lR,g),gUp(uR,g),gPush(pu,g,age),gStep(step),gBf(bf,g)];
+ const total=Math.max(0,Math.min(100,grades.reduce((a,x)=>a+20-(x-1)*4,0)));
+ const lvIdx=Math.min(Math.floor(total/20.01),4);
+ const axG=AXI.map(i=>grades[i]);
+ const axV=axG.map(x=>(6-x)*20);
+ const metric=[`체지방률 ${bf}%`,`벤치 1RM 체중 대비 ${uR.toFixed(2)}배`,`레그프레스 체중 대비 ${lR.toFixed(2)}배`,`푸시업 ${pu}회`,`회복심박 ${step}bpm`];
+ const order=[0,1,2,3,4].sort((a,b)=>axG[a]-axG[b]);
+ const best=order[0];const weak=order.slice().reverse().filter(i=>axG[i]>=3).slice(0,2);
+ const bt=bodyType(g,w,bmi,bf,smm);
+ // goals
+ const bfT=r1(bf-(bf>25?3:bf>18?2:1));
+ const smmT=r1(smm+(smm>0&&smm<w*(g==='남'?0.4:0.33)?1.5:1.0));
+ const stepT=Math.max(85,Math.round(step-(step>110?10:6)));
+ const goals=[{k:'bf',label:'체지방률',now:bf,goal:bfT,unit:'%',down:true},{k:'smm',label:'골격근량',now:smm,goal:smmT,unit:'kg'},{k:'step',label:'회복심박',now:step,goal:stepT,unit:'bpm',down:true}];
+ const rpe=['RPE 5~6','RPE 5~6','RPE 6~7','RPE 7~8','RPE 8~9'][lvIdx];
+ const rpeMax=[6,6,7,8,9][lvIdx];
+ const pr=weak.length?weak.map(i=>AX[i].replace(' 근력','')).join(' · '):'전신 균형';
+ // analysis text
+ const items=[];
+ let t='';
+ if(bt)t+=bt+'. '+(ADVICE[bt]||'')+' ';
+ if(waist>0){const wr=g==='남'?90:85;t+=waist>=wr?`허리둘레 ${waist}cm로 복부비만 기준(${wr}cm)을 넘어서 내장지방 관리가 필요해요.`:`허리둘레 ${waist}cm로 복부비만 기준 안이에요.`}
+ items.push({t:'체성분',g:axG[0],x:t.trim()});
+ items.push({t:'상체 근력',g:axG[1],x:uR>=1.24?`상체 근력 비율 ${uR.toFixed(2)}배로 매우 우수해요.`:uR>=0.78?`상체 근력 비율 ${uR.toFixed(2)}배로 표준이에요. 벤치프레스와 로우 계열로 상체 균형을 키워요.`:`상체 근력 비율 ${uR.toFixed(2)}배로 기준 이하예요. 푸시업, 덤벨프레스 같은 기초 상체 운동부터 시작하고 견갑 안정성을 먼저 잡아요.`});
+ items.push({t:'하체 근력',g:axG[2],x:lR>=3.6?`하체 근력 비율 ${lR.toFixed(2)}배로 매우 우수해요.`:lR>=2.6?`하체 근력 비율 ${lR.toFixed(2)}배로 표준이에요. 스쿼트, 런지 같은 복합운동으로 하체를 강화해요.`:`하체 근력 비율 ${lR.toFixed(2)}배(실효 중량 기준)로 기준 이하예요. 레그프레스, 레그익스텐션 같은 기초 하체 운동부터 시작하고 무릎 정렬에 주의하며 중량을 올려요.`});
+ let e=pu>=30?`푸시업 ${pu}회로 우수해요.`:pu>=17?`푸시업 ${pu}회로 보통이에요. 매일 3세트씩 하면 빠르게 늘어요.`:`푸시업 ${pu}회로 부족해요. 무릎 푸시업이나 인클라인 푸시업부터 시작해요.`;
+ if(su>0)e+=` 윗몸일으키기 ${su}회/분${su>=25?'로 양호해요.':su>=15?'로 보통이에요.':'로 코어 강화가 필요해요.'}`;
+ if(sq>0)e+=` 스쿼트 ${sq}회/분${sq>=30?'로 우수해요.':sq>=20?'로 보통이에요.':'로 하체 지구력을 키워야 해요.'}`;
+ items.push({t:'근지구력',g:axG[3],x:e});
+ let c=step<=100?`스텝테스트 회복심박 ${step}bpm으로 회복력이 뛰어나요.`:step<=120?`스텝테스트 회복심박 ${step}bpm으로 보통이에요. 주 3회 30분 유산소로 좋아질 수 있어요.`:`스텝테스트 회복심박 ${step}bpm으로 낮아요. 걷기부터 시작해서 점진적으로 강도를 올려요.`;
+ if(hr>0)c+=` 안정시 심박 ${hr}bpm${hr<50?'은 서맥 범위라 확인이 필요해요.':hr<=89?'은 정상이에요.':hr<=100?'은 정상 상한이에요.':'은 빈맥 범위라 확인이 필요해요.'}`;
+ if(bps>0&&bpd>0)c+=` 혈압 ${bps}/${bpd}mmHg는 `+(bps<120&&bpd<80?'정상이에요.':bps<=129&&bpd<80?'주의 단계예요. 나트륨을 줄이고 유산소를 꾸준히 해요.':(bps<=139&&bpd<=89)?'고혈압 1단계예요. 의료진 상담을 권해요.':'고혈압 2단계예요. 고강도 운동 전 의료진 승인이 필요해요.');
+ items.push({t:'심폐',g:axG[4],x:c});
+ const prog=lvIdx<=1?'주 3회 전신 근력운동(머신 위주)과 걷기 30분. 2주마다 강도 10%씩 올려요.':lvIdx===2?'주 4회 상·하체 분할 근력운동과 중강도 유산소 30~40분. 약점 부위를 집중 보강해요.':lvIdx===3?'주 4~5회 고강도 인터벌과 스트렝스 훈련. 주기화 프로그램을 적용해요.':'주 5~6회 기능성 훈련과 회복 전략(영양, 수면)에 집중해요.';
+ const advice=(weak.length?`${AX[best]}에 비해 ${weak.map(i=>AX[i]).join('과 ')}이 약해요. `:'항목 간 균형이 좋아요. ')+prog;
+ return {ready,bmi,lpRaw:Math.round(lpRaw),lpEff:Math.round(lpEff),bp:Math.round(bp),lR,uR,grades,axG,axV,total,lvIdx,bt,best,weak,metric,goals,rpe,rpeMax,pr,items,advice,prog};
+}
+function planFor(inp,m,res){
+ try{return buildPlanFromData({age:m.age,gender:m.gender,weight:inp.weight,height:m.height,legpress:res.lpEff,bench:res.bp,hr:inp.hr||70,step:inp.step,pushup:inp.pu,bf:inp.bf,totalScore:res.total})}catch(e){console.error(e);return null}
+}
+/* ---------- 목표: 체성분 2주 / 체력 한 달 ---------- */
+const CK=['weight','smm','fat','bf','bmr','visc','waist','segLA','segRA','segTR','segLL','segRL'];
+const dayN=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const diffD=(a,b)=>dayN(b)-dayN(a);
+const dday=n=>n>0?'D-'+n:n===0?'오늘':'D+'+(-n);
+function compsOf(m){const a=(m.comps||[]).map(c=>({...c,src:'check'}));(m.evals||[]).forEach(e=>{if(num(e.inp.weight)&&num(e.inp.bf)&&!a.some(c=>c.date===e.date)){const c={id:'ev-'+e.id,date:e.date,src:'eval'};CK.forEach(k=>c[k]=e.inp[k]);a.push(c)}});return a.sort((x,y)=>x.date.localeCompare(y.date))}
+function compGoals(c,m){const g=m.gender||'남',w=num(c.weight),bf=num(c.bf),smm=num(c.smm),h=num(m.height);const bmi=w&&h?w/((h/100)**2):0;
+ const good=g==='남'?15:22,avg=g==='남'?20:28,high=g==='남'?25:33;
+ const bfD=bf>high?0.8:bf>avg?0.6:bf>good?0.3:0;const smmD=smm>0&&smm<w*(g==='남'?0.4:0.33)?0.4:0.3;const wD=bf>avg?-0.7:(bmi&&bmi<18.5?0.5:0);
+ return [{k:'weight',label:'체중',now:w,goal:r1(w+wD),unit:'kg',down:wD<0,keep:wD===0},{k:'smm',label:'골격근량',now:smm,goal:r1(smm+smmD),unit:'kg'},{k:'bf',label:'체지방률',now:bf,goal:r1(bf-bfD),unit:'%',down:true,keep:bfD===0}]}
+function fitGoals(ev){const res=ev.res,inp=ev.inp,rnd=v=>Math.round(v/2.5)*2.5;const pu=num(inp.pu),st=num(inp.step);
+ return [{k:'lp',label:'레그프레스 1RM',now:res.lpRaw,goal:rnd(res.lpRaw*(res.axG[2]>=4?1.1:1.06)),unit:'kg'},{k:'bp',label:'벤치 1RM',now:res.bp,goal:Math.max(rnd(res.bp*(res.axG[1]>=4?1.08:1.05)),res.bp+2.5),unit:'kg'},{k:'pu',label:'푸시업',now:pu,goal:pu+(res.axG[3]>=4?4:3),unit:'회'},{k:'step',label:'회복심박',now:st,goal:Math.max(85,st-(st>110?6:4)),unit:'bpm',down:true}]}
+function fitNow(ev,k){return k==='lp'?ev.res.lpRaw:k==='bp'?ev.res.bp:k==='pu'?num(ev.inp.pu):num(ev.inp.step)}
+function judge(g,now){const d=now-g.goal;if(g.keep)return Math.abs(now-g.now)<=0.5?['유지 달성','p1']:['변화 확인','p4'];const ok=g.down?d<=0:d>=0;if(ok)return ['달성','p1'];const moved=g.down?now<g.now:now>g.now;return moved?['근접','p4']:['다시 도전','p3']}
+const COMP_EVERY=14,EVAL_EVERY=28;
+const clean=s=>String(s||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();
+
+/* ---------- radar ---------- */
+const U=[[0,-1],[.951,-.309],[.588,.809],[-.588,.809],[-.951,-.309]];
+const pt=(i,v)=>[150+U[i][0]*v,135+U[i][1]*v];
+const poly=vals=>vals.map((v,i)=>pt(i,v).map(n=>n.toFixed(1)).join(',')).join(' ');
+function radar(vals,grades,prev,opts={}){
+ const ring=f=>`<polygon points="${poly([f,f,f,f,f])}" fill="${f===100?'#1a1a1a':'none'}" stroke="${f===100?'#3a3a3a':'#2e2e2e'}"/>`;
+ const lines=U.map((u,i)=>{const [x,y]=pt(i,100);return `<line x1="150" y1="135" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#2e2e2e"/>`}).join('');
+ const pos=[[150,16,'middle'],[256,104,'start'],[216,242,'middle'],[84,242,'middle'],[44,104,'end']];
+ const lab=AX.map((a,i)=>{const [x,y,an]=pos[i];const g=grades?grades[i]:0;const tag=opts.delta?opts.delta[i]:(g?GL[g]:'');const col=opts.delta?'#00d4aa':(g>=4?'#f59e0b':'#fff');
+  if(i===1||i===4)return `<text x="${x}" y="${y}" text-anchor="${an}" font-size="14" fill="#d4d4d4">${a}</text><text x="${x}" y="${y+18}" text-anchor="${an}" font-size="14" font-weight="700" fill="${col}">${tag}</text>`;
+  return `<text x="${x}" y="${y}" text-anchor="${an}" font-size="14" fill="#d4d4d4">${a} <tspan font-weight="700" fill="${col}">${tag}</tspan></text>`}).join('');
+ const dots=vals.map((v,i)=>{const [x,y]=pt(i,v);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${grades&&grades[i]>=4?'#f59e0b':'#00d4aa'}"/>`}).join('');
+ return `<svg class="radar" viewBox="-40 0 380 252" role="img" aria-label="체력 5개 항목 오각형 그래프">${ring(100)}${ring(75)}${ring(50)}${ring(25)}${lines}${prev?`<polygon points="${poly(prev)}" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="5 4"/>`:''}<polygon points="${poly(vals)}" fill="#00d4aa" fill-opacity=".28" stroke="#00d4aa" stroke-width="2.5"/>${dots}${lab}</svg>`;
+}
+
+/* ---------- storage: claude db (private) with local fallback ---------- */
+const LS='bs-demo-v1';
+let DB=null,UID=null,mode='api';
+const API='https://script.google.com/macros/s/AKfycbxqRTS49BJSImR5ybOY7F4LdURzPoQID0fnF0JOCyo7e-pnm2xUf45HBL8u3PISV2zCDw/exec';
+let PIN='';try{PIN=localStorage.getItem('bs-pro-pin')||''}catch(e){}
+const rowOf={};
+let members=[],archived=[],logs={},settings={kind:'settings',phrases:['무릎이 안쪽으로 모이지 않게','허리는 중립, 갈비뼈는 닫고','내릴 때 3초 천천히','다음 수업 전까지 하루 30분 걷기','단백질은 끼니마다 손바닥 하나']};
+let cur=null,view='eval',evSel=-1,draft=null,logDraft=null,shareCtx=null;
+function splitArchived(){const all=[...members,...archived];members=all.filter(m=>!m.archived);archived=all.filter(m=>m.archived)}
+function lsLoad(){try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){members=s.members||[];logs=s.logs||{};if(s.settings)settings=s.settings;splitArchived()}}catch(e){}}
+function lsSave(){if(mode!=='local')return;try{localStorage.setItem(LS,JSON.stringify({members:[...members,...archived],logs,settings}))}catch(e){}}
+const q={};
+function queue(key,fn){q[key]=(q[key]||Promise.resolve()).then(fn).catch(e=>{console.error(e);toast('저장하지 못했어요: '+((e&&e.message)||'다시 시도해 주세요'))});return q[key]}
+async function api(action,data){let j;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action,pin:PIN},data||{}))});j=await r.json()}catch(e){throw new Error('인터넷 연결을 확인해 주세요')}
+ if(!j.success){if(j.error==='BAD_PIN'||j.error==='NO_PIN'){try{localStorage.removeItem('bs-pro-pin')}catch(e){}PIN='';pinGate(j.error==='BAD_PIN'?'PIN이 맞지 않아요':'')}if(j.error==='LOCKED')throw new Error('PIN을 여러 번 틀려서 15분간 잠겼어요');throw new Error(j.error||'실패')}return j}
+const metaOf=m=>({gender:m.gender||'',age:m.age||'',height:m.height||'',total:m.total||'',createdAt:m.createdAt||'',evals:m.evals||[],comps:m.comps||[]});
+function isoToSheet(iso){const p=String(iso||'').split('-').map(Number);return p.length===3?p[1]+'/'+p[2]:String(iso||'')}
+function mapSessions(mid,ss){const now=new Date();let y=now.getFullYear(),nM=null,nD=null,last='';const out=new Array(ss.length);
+ for(let i=ss.length-1;i>=0;i--){const s=ss[i];const mm=String(s.date).match(/(\d{1,2})\s*\/\s*(\d{1,2})/);let iso='';
+  if(mm){const M=+mm[1],D=+mm[2];if(nM===null){if(M>now.getMonth()+1||(M===now.getMonth()+1&&D>now.getDate()+1))y--}else if(M>nM||(M===nM&&D>nD))y--;nM=M;nD=D;iso=y+'-'+pad(M)+'-'+pad(D)}
+  const x=s.x||{},id='r'+s.row;rowOf[mid+'|'+id]={row:s.row,sd:s.date};
+  out[i]={id,no:s.no,date:iso,_row:s.row,_sd:s.date,parts:x.parts||[],rows:(s.rows||[]).map(r=>({n:r.n,kg:r.kg,sets:r.sets,rpe:r.rpe||''})),sleep:s.sleep||'',water:x.water||'',cond:x.cond||'보통',supp:s.supp||'',warm:s.warm||'',cool:s.cool||'',points:(s.points||[]).map(p=>!p.t||p.t==='키포인트'?p.s:p.t+' ▸ '+p.s)}}
+ for(let i=0;i<out.length;i++){if(!out[i].date)out[i].date=last||today();last=out[i].date}
+ return out}
+async function fetchLogs(mid){const j=await api('pro_logs',{member:mid});logs[mid]=mapSessions(mid,j.sessions||[])}
+function pinGate(msg){let g=$('#pinGate');if(!g){g=document.createElement('div');g.id='pinGate';document.body.appendChild(g)}
+ api('pro_status').catch(()=>({hasPin:true})).then(st=>{const make=!st.hasPin;
+  g.innerHTML=`<form class="pinbox" id="pinForm" autocomplete="off"><div class="logo">B</div><h1>Body Spectrum Pro</h1><p>${make?'처음이에요. 이 앱에서 쓸 PIN(숫자 6~8자리)을 만들어 주세요. 회원 기록을 지키는 열쇠예요.':'PIN을 입력해 주세요'}</p>
+  <input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" aria-label="PIN" required>${make?'<input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN 한 번 더" aria-label="PIN 확인" required>':''}
+  <div class="err" id="pinErr">${esc(msg||'')}</div><button class="btn dark big" id="pinGo">${make?'PIN 만들기':'열기'}</button><div class="note">이 기기에는 PIN이 기억돼요. 다른 사람이 쓰는 기기라면 오른쪽 위 🔒로 잠가 주세요.</div></form>`;
+  g.dataset.make=make?'1':'';setTimeout(()=>{const i=$('#pin1');if(i)i.focus()},50)})}
+document.addEventListener('submit',async e=>{if(e.target.id!=='pinForm')return;e.preventDefault();e.stopImmediatePropagation();
+ const g=$('#pinGate'),p1=$('#pin1').value.trim(),p2=$('#pin2')?$('#pin2').value.trim():p1,err=$('#pinErr');
+ if(!/^\d{6,8}$/.test(p1)){err.textContent='숫자 6~8자리로 넣어 주세요';return}if(p1!==p2){err.textContent='두 PIN이 달라요';return}
+ err.textContent='확인 중…';
+ try{if(g.dataset.make){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'pro_setpin',pin:p1})}).then(r=>r.json());if(!r.success){err.textContent=r.error||'만들지 못했어요';return}}
+  PIN=p1;await api('pro_ping');try{localStorage.setItem('bs-pro-pin',p1)}catch(x){}g.remove();loadAll()}catch(x){if($('#pinErr'))$('#pinErr').textContent=x.message}},true);
+async function loadAll(){setStore('시트에서 불러오는 중',false);
+ try{const j=await api('pro_list');members=[];archived=[];logs={};
+  (j.members||[]).forEach(x=>{const mt=x.meta||{};members.push(Object.assign({kind:'member',gender:'',age:'',height:'',total:'',evals:[],comps:[],createdAt:x.reg||''},mt,{id:x.name,name:x.name,archived:x.archived||undefined,done:+x.done||0}))});
+  if(j.settings)settings=Object.assign(settings,j.settings);splitArchived();
+  setStore('구글 시트에 저장 · '+members.length+'명',true);
+  try{const last=localStorage.getItem('bs-pro-cur');if(last&&members.some(m=>m.id===last))cur=last}catch(e){}
+  ready()}catch(e){setStore('불러오지 못했어요',false);toast(e.message)}}
+const col=()=>DB.collection('data/users/'+UID);
+async function putMember(m){if(mode==='api'){if(m.archived)return queue('m'+m.id,()=>api('pro_archive',{member:m.name}));if(m._new||m._restore){delete m._new;delete m._restore;return queue('m'+m.id,()=>api('pro_add_member',{member:m.name,meta:metaOf(m)}))}return queue('m'+m.id,()=>api('pro_save_meta',{member:m.name,meta:metaOf(m)}))}
+ if(mode==='db')return queue('m'+m.id,()=>col().doc(m.id).set(JSON.parse(JSON.stringify(m))));lsSave()}
+async function dropMember(id){if(mode==='db'){await queue('m'+id,()=>col().doc(id).delete());for(const l of logs[id]||[])queue('l'+l.id,()=>col().doc(id).collection('logs').doc(l.id).delete())}lsSave()}
+async function putLog(mid,l){if(mode==='api')return queue('l'+mid,async()=>{
+  const sess={date:isoToSheet(l.date),sleep:l.sleep||'',supp:l.supp||'',warm:l.warm||'',cool:l.cool||'',x:(()=>{const o={};if((l.parts||[]).length)o.parts=l.parts;if(l.water)o.water=l.water;if(l.cond&&l.cond!=='보통')o.cond=l.cond;return o})(),rows:(l.rows||[]).filter(r=>r.n).map(r=>({n:r.n,kg:r.kg||'',sets:r.sets||'',rpe:r.rpe||''})),points:(l.points||[]).filter(Boolean).map(p=>{const i=p.indexOf(' ▸ ');return i>0?{t:p.slice(0,i),s:p.slice(i+3)}:{t:'',s:p}})};
+  await api('pro_save_log',{member:mid,row:l._row||null,oldDate:l._sd||'',session:sess});
+  await fetchLogs(mid);const L2=logs[mid];const hit=l._row?L2.find(x=>x._row===l._row):L2[L2.length-1];
+  if(hit&&logDraft&&logDraft.id===l.id){logDraft=JSON.parse(JSON.stringify(hit));if(cur===mid)render()}});
+ if(mode==='db')return queue('l'+l.id,()=>col().doc(mid).collection('logs').doc(l.id).set(JSON.parse(JSON.stringify(l))));lsSave()}
+async function dropLog(mid,id){if(mode==='api'){const r=rowOf[mid+'|'+id];if(!r)return;return queue('l'+mid,async()=>{await api('pro_delete_log',{member:mid,row:r.row,oldDate:r.sd});await fetchLogs(mid);if(cur===mid)render()})}
+ if(mode==='db')return queue('l'+id,()=>col().doc(mid).collection('logs').doc(id).delete());lsSave()}
+async function putSettings(){if(mode==='api')return queue('s',()=>api('pro_save_meta',{member:'_settings',meta:settings}));
+ if(mode==='db')return queue('s',()=>col().doc('_settings').set(JSON.parse(JSON.stringify(settings))));lsSave()}
+async function loadLogs(mid){if(mode==='api'){if(logs[mid])return;try{await fetchLogs(mid)}catch(e){logs[mid]=[];toast('일지를 불러오지 못했어요: '+e.message)}return}
+ if(mode!=='db'||logs[mid])return;try{const s=await col().doc(mid).collection('logs').get();logs[mid]=s.docs.map(d=>d.data()).sort((a,b)=>a.no-b.no)}catch(e){logs[mid]=[]}}
+function setStore(t,ok){const s=$('#store');s.className='store'+(ok?' ok':'');s.querySelector('span').textContent=t}
+
+async function boot(){setStore('연결 중',false);if(PIN){try{await api('pro_ping');loadAll()}catch(e){if(!$('#pinGate'))pinGate(e.message)}}else pinGate('')}
+
+/* ---------- state helpers ---------- */
+const M=()=>members.find(m=>m.id===cur);
+const L=()=>logs[cur]||[];
+const lastEval=m=>m&&m.evals&&m.evals.length?m.evals[m.evals.length-1]:null;
+function nextNo(){const l=L();return l.length?Math.max(...l.map(x=>x.no||0))+1:1}
+
+async function ready(){
+ if(!cur&&members.length)cur=members[members.length-1].id;
+ if(cur)await loadLogs(cur);
+ const m=M();
+ view=m?(L().length?'log':(m.evals&&m.evals.length?'plan':'eval')):'eval';
+ resetDrafts();
+ render();
+}
+function resetDrafts(){
+ const m=M();draft=null;logDraft=null;compDraft=null;evSel=m&&m.evals?m.evals.length-1:-1;
+}
+
+/* ---------- sidebar ---------- */
+function renderSide(){
+ const sel=$('#msel');
+ sel.innerHTML=members.length?members.map(m=>`<option value="${esc(m.id)}"${m.id===cur?' selected':''}>${esc(m.name)}</option>`).join(''):'<option>회원 없음</option>';
+ sel.disabled=!members.length;
+ const m=M();
+ const no=m?Math.max(0,nextNo()-1):0,tot=m?num(m.total):0;
+ const ev=lastEval(m);
+ $('#mmeta').textContent=m?`${tot?no+' / '+tot+'회':no+'회차'} · ${ev?LEVELS[ev.res.lvIdx].title:'평가 전'}`:'회원을 등록해 주세요';
+ $('#mbar').style.width=(m&&tot?Math.min(100,no/tot*100):0)+'%';
+ const has=!!ev;
+ document.querySelectorAll('.step').forEach(b=>{const v=b.dataset.v;b.classList.toggle('on',v===view);b.classList.toggle('done',v!==view&&((v==='eval'&&has)||(v==='plan'&&has)||(v==='log'&&L().length>0)||(v==='comp'&&m&&compsOf(m).length>0)));b.disabled=!m});
+ const g=$('#sgoal');
+ if(ev&&ev.res.ready){
+  const cs=compsOf(m),lc=cs[cs.length-1];
+  const blk=(title,due,list)=>{const d=diffD(today(),due);return `<div class="gblk"><div class="cap"><span>${title}</span><span class="dd${d<=0?' due':''}">${dday(d)}</span></div>${list.map(x=>`<div class="gi"><div><span>${esc(x.label)}</span><b>${x.keep?'유지':esc(x.goal)+esc(x.unit)}</b></div><div class="note">지금 ${esc(x.now)}${esc(x.unit)}</div></div>`).join('')}<div class="note">다음 ${shortD(due)}</div></div>`};
+  g.innerHTML=(lc?blk('체성분 2주 목표',addDays(lc.date,COMP_EVERY),compGoals(lc,m)):'')+blk('체력 한 달 목표',addDays(ev.date,EVAL_EVERY),fitGoals(ev).slice(0,2));
+ }else g.innerHTML='';
+}
+
+/* ---------- views ---------- */
+function render(){
+ renderSide();
+ const m=M(),el=$('#main');
+ if(!m){el.innerHTML=`<div class="card empty"><h2>회원을 먼저 등록해 주세요</h2><p>샘플 회원 두 명으로 전체 흐름을 바로 체험할 수도 있어요.</p><div class="acts" style="justify-content:center;margin-top:16px"><button class="btn mint hide" id="seedBtn">샘플 회원으로 체험하기</button><button class="btn" id="addM2">새 회원 등록</button></div></div>`;return}
+ ({eval:vEval,plan:vPlan,log:vLog,comp:vComp,recheck:vRecheck})[view]();
+}
+
+/* --- STEP 1: 체력평가 --- */
+const FIELDS={weight:'체중',smm:'골격근량',fat:'체지방량',bf:'체지방률',bmr:'기초대사량',visc:'내장지방 레벨',waist:'허리둘레'};
+function blankInp(){return {date:today(),ckA:false,ckD:false,ckS:false,weight:'',smm:'',fat:'',bf:'',bmr:'',visc:'',waist:'',segLA:'표준',segRA:'표준',segTR:'표준',segLL:'표준',segRL:'표준',lpW:'',lpR:'',lpA:'45',bpW:'',bpR:'',step:'',hr:'',pu:'',su:'',sq:'',bps:'',bpd:''}}
+function vEval(){
+ const m=M();
+ const evs=m.evals||[];
+ if(!draft){if(evSel>=0&&evs[evSel])draft={inp:{...evs[evSel].inp},idx:evSel};else draft={inp:blankInp(),idx:-1}}
+ const i=draft.inp,isNew=draft.idx<0;
+ const mi=(k,l,u,ph)=>`<label class="mi">${l}<input inputmode="decimal" data-k="${k}" value="${esc(i[k])}" placeholder="${ph||''}"><span class="u">${u}</span></label>`;
+ const sg=(k,l)=>`<label class="mi seg">${l}<select data-k="${k}">${['표준 이상','표준','표준 이하'].map(o=>`<option${i[k]===o?' selected':''}>${o}</option>`).join('')}</select></label>`;
+ $('#main').innerHTML=`<div class="ev" style="display:flex;flex-direction:column;gap:18px">
+ <div class="head"><div><div class="kick">STEP 1 · ${isNew?(evs.length?'재측정':'첫 수업 전'):fmtD(i.date)+' 측정'}</div><h1>체력평가</h1></div>
+ <div class="acts">${evs.length?`<div class="chips">${evs.map((e,k)=>`<button class="chip${draft.idx===k?' on':''}" data-ev="${k}">${k+1}차 ${shortD(e.date)}</button>`).join('')}<button class="chip${isNew?' on':''}" data-ev="-1">＋ 새 측정</button></div>`:''}</div></div>
+ <div class="grid2">
+  <section class="card" aria-label="측정 입력">
+   <div class="row"><label class="field" style="flex:1.6 1 150px">측정일<input type="date" data-k="date" value="${esc(i.date)}"></label><label class="field">성별<select id="mGender"><option${m.gender==='남'?' selected':''}>남</option><option${m.gender==='여'?' selected':''}>여</option></select></label><label class="field">나이<input id="mAge" inputmode="numeric" value="${esc(m.age)}"></label><label class="field">키(cm)<input id="mH" inputmode="decimal" value="${esc(m.height)}"></label></div>
+   <div><div class="sec">ACSM 사전 스크리닝</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+     <label class="ck"><input type="checkbox" data-k="ckA"${i.ckA?' checked':''}>최근 3개월간 규칙적으로 운동했어요 (주 3회, 30분 이상)</label>
+     <label class="ck"><input type="checkbox" data-k="ckD"${i.ckD?' checked':''}>심혈관·대사성·신장 질환을 진단받았어요</label>
+     <label class="ck"><input type="checkbox" data-k="ckS"${i.ckS?' checked':''}>운동 중 가슴통증, 현기증, 호흡곤란이 있어요</label>
+     <div class="acsm" id="acsmBox"></div></div></div>
+   <div><div class="sec">체성분 검사 (인바디)</div>
+    <div class="mg mg4">${mi('weight','체중','kg','68.2')}${mi('smm','골격근량','kg','28.4')}${mi('fat','체지방량','kg','16.4')}${mi('bf','체지방률','%','24.1')}<label class="mi">BMI<input id="bmiOut" readonly tabindex="-1"><span class="u">자동 계산</span></label>${mi('bmr','기초대사량','kcal','1482')}${mi('visc','내장지방 레벨','','8')}${mi('waist','허리둘레','cm','84')}</div>
+    <div class="mg mg5" style="margin-top:8px">${sg('segLA','왼팔')}${sg('segRA','오른팔')}${sg('segTR','몸통')}${sg('segLL','왼다리')}${sg('segRL','오른다리')}</div></div>
+   <div><div class="sec">근력 · 간접 1RM (Brzycki 공식)</div>
+    <div class="mg mg3">${mi('lpW','레그프레스 무게','kg','180')}${mi('lpR','레그프레스 횟수','회','8')}<label class="mi">머신 각도<select data-k="lpA">${['30','45','50','60'].map(o=>`<option value="${o}"${String(i.lpA)===o?' selected':''}>${o}°</option>`).join('')}</select><span class="u">기본 45°</span></label>${mi('bpW','벤치 무게','kg','60')}${mi('bpR','벤치 횟수','회','8')}<div class="mi" id="rmOut"></div></div></div>
+   <div><div class="sec">근지구력 · 심폐 · 혈압</div>
+    <div class="mg mg4">${mi('pu','푸시업','회','18')}${mi('su','윗몸일으키기','회/1분','26')}${mi('sq','스쿼트','회/1분','32')}${mi('step','스텝 회복심박','bpm','118')}${mi('hr','안정시 심박','bpm','72')}${mi('bps','혈압 수축기','mmHg','124')}${mi('bpd','혈압 이완기','mmHg','82')}</div>
+    <div class="note" style="margin-top:6px">YMCA 3분 스텝테스트: 25~30cm 박스, 96bpm, 3분 후 바로 앉아 1분 심박 측정</div></div>
+   <button class="btn dark big" id="saveEval">${isNew?'분석 저장하고 리포트 · 플랜 만들기':'이 측정 수정 저장'}</button>
+   ${!isNew?'<button class="btn sm" id="delEval" style="align-self:flex-start;color:#b42318">이 측정 삭제</button>':''}
+  </section>
+  <section class="dcard res" id="resBox" aria-live="polite"></section>
+ </div></div>`;
+ updEval();
+}
+function updEval(){
+ const m=M(),i=draft.inp,res=analyze(i,m);
+ const a=acsm(i.ckA,i.ckD,i.ckS);const ab=$('#acsmBox');if(ab){ab.className='acsm '+a[0];ab.textContent=a[1]}
+ const bo=$('#bmiOut');if(bo)bo.value=res.bmi||'';
+ const ro=$('#rmOut');if(ro)ro.innerHTML=`추정 1RM<div class="rm">레그프레스 <b>${res.lpRaw||'-'}</b>kg · 벤치 <b>${res.bp||'-'}</b>kg</div><span class="u">실효 레그 ${res.lpEff||'-'}kg</span>`;
+ const box=$('#resBox');
+ if(!res.ready){box.innerHTML=`<h2 style="font-size:17px">결과 · 운동 방향</h2><div class="wait">체중, 체지방률, 레그프레스·벤치 기록, 푸시업, 스텝 회복심박을 입력하면 점수와 그래프가 바로 나와요.</div>`;return}
+ const lv=LEVELS[res.lvIdx];
+ const plan=planFor(i,m,res);
+ box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:17px">결과 · 운동 방향</h2><span class="lv">${lv.title}</span></div>
+ <div class="score"><div class="n">${res.total}<small>/ 100</small></div><div class="bt">체형 분석<b>${esc(res.bt||'-')}</b></div></div>
+ ${radar(res.axV,res.axG)}
+ <div class="sw"><div><div class="t" style="color:var(--mint)">강점</div><div class="h">${AX[res.best]}</div><div class="d">${esc(res.metric[res.best])}</div></div>
+ <div><div class="t" style="color:var(--warn)">보완점</div><div class="h">${res.weak.length?res.weak.map(k=>AX[k]).join(' · '):'균형이 좋아요'}</div><div class="d">${res.weak.length?esc(res.metric[res.weak[0]]):'모든 항목이 보통 이상이에요'}</div></div></div>
+ <div><div class="note" style="color:#a3a3a3;margin-bottom:6px">2주 뒤 체성분 목표 · 2주마다 인바디로 새로 잡아요</div><div class="goals">${compGoals(i,m).map(x=>`<div>${x.label}<br>${x.now}${x.unit} → <b>${x.keep?'유지':x.goal+x.unit}</b></div>`).join('')}</div></div>
+ <div><div class="note" style="color:#a3a3a3;margin-bottom:6px">한 달 뒤 체력 목표 · 다음 체력평가에서 확인해요</div><div class="goals g4">${fitGoals({res,inp:i}).map(x=>`<div>${x.label}<br>${x.now}${x.unit} → <b>${x.goal}${x.unit}</b></div>`).join('')}</div></div>
+ <div class="dir"><div class="t">첫 4주 운동 방향</div><div class="g"><div><span>강도</span><b>${res.rpe}</b></div><div><span>주 빈도</span><b>${plan?esc(plan.strength.frequency):'-'}</b></div><div><span>우선순위</span><b>${esc(res.pr)}</b></div></div><p>${esc(res.advice)}</p></div>`;
+}
+
+/* --- STEP 2: 리포트 · 플랜 --- */
+function vPlan(){
+ const m=M(),evs=m.evals||[];
+ if(!evs.length){$('#main').innerHTML=`<div class="card empty"><h2>아직 체력평가가 없어요</h2><p>평가를 저장하면 리포트와 1개월 운동처방이 자동으로 만들어져요.</p><button class="btn dark" data-go="eval" style="margin-top:12px">체력평가 하러 가기</button></div>`;return}
+ const k=evSel>=0&&evs[evSel]?evSel:evs.length-1,ev=evs[k],res=ev.res,p=ev.plan;
+ const lv=LEVELS[res.lvIdx];
+ const sch=p?Object.entries(p.schedule).map(([d,t])=>{const c=/휴식/.test(t)?'wR':(/^유산소/.test(t)?'wC':'wW');return `<div class="${c}">${d}<b>${esc(t)}</b></div>`}).join(''):'';
+ $('#main').innerHTML=`<div class="pl" style="display:flex;flex-direction:column;gap:18px">
+ <div class="head"><div><div class="kick">STEP 2 · ${k+1}차 평가 (${fmtD(ev.date)}) 결과 자동 생성</div><h1>리포트 · 1개월 운동처방</h1></div>
+ <div class="acts">${evs.length>1?`<div class="chips">${evs.map((e,j)=>`<button class="chip${j===k?' on':''}" data-pev="${j}">${j+1}차</button>`).join('')}</div>`:''}<button class="btn" id="shareConsult">요약 리포트 보내기</button><button class="btn mint" id="shareReport">전체 리포트 보내기</button></div></div>
+ <div class="dcard banner"><div class="n">${res.total}</div><div class="p"><span>처방 패턴 · ${lv.title}</span><b>${esc(clean(p&&p.patternLabel)||'맞춤 프로그램')}</b></div><div class="tags">${p?`<span>${esc(p.strength.frequency)}</span><span>회당 ${esc(p.strength.duration)}</span>`:''}<span>${res.rpe}</span></div></div>
+ <div class="plg">
+  <section class="card"><h2>상세 분석</h2>
+   ${res.items.map(x=>`<div class="an"><div class="h">${x.t}<span class="pill p${x.g}">${GL[x.g]}</span></div><p>${esc(x.x)}</p></div>`).join('')}
+   <div class="bt2"><b>종합 · ${lv.msg}</b><p>${esc(lv.detail)} ${esc(res.prog)}</p></div>
+   ${ev.inp.ckD||ev.inp.ckS?`<div class="acsm ${acsm(ev.inp.ckA,ev.inp.ckD,ev.inp.ckS)[0]}" style="margin-top:12px">${esc(acsm(ev.inp.ckA,ev.inp.ckD,ev.inp.ckS)[1])}</div>`:''}
+  </section>
+  <section class="card pls">${p?`
+   <div><h3>주간 스케줄</h3><div class="week">${sch}</div></div>
+   <div><h3>유산소 프로그램</h3><p>${esc(p.cardio.frequency)} · ${esc(p.cardio.type)} · ${esc(p.cardio.duration)}<br>${esc(p.cardio.zone)}, 목표 심박 ${esc(p.cardio.targetHR)}<br>${esc(p.cardio.structure)}<br><span class="note">${esc(p.cardio.intensity_note)}</span></p></div>
+   <div><h3>주차별 진행 계획</h3><div class="wk">${p.weekly_progression.map(w=>`<div><b>${esc(w.week)} · ${esc(w.focus)}</b>강도 ${esc(w.intensity)} · 유산소 ${esc(w.cardioMin)}<br><span class="note">${esc(w.note)}</span></div>`).join('')}</div></div>
+   <div><h3>목표</h3><div class="wk"><div><b>2주 체성분 목표</b>${compGoals(ev.inp,m).map(x=>`${x.label} ${x.keep?'유지':x.goal+x.unit}`).join('<br>')}</div><div><b>한 달 체력 목표</b>${fitGoals(ev).map(x=>`${x.label} ${x.goal}${x.unit}`).join('<br>')}</div></div></div>`:'<p>운동처방을 만들지 못했어요. 측정값을 확인해 주세요.</p>'}
+  </section>
+ </div>
+ ${p?`<section class="card"><h2>근력 프로그램 · ${esc(p.strength.split)} · ${esc(p.strength.frequency)}</h2><div class="sess">${p.strength.sessions.map(s=>`<div><div class="t" style="font-size:14px;font-weight:800;color:var(--mintd);margin-bottom:6px">${esc(clean(s.day))}</div><table class="stab"><thead><tr><th>운동</th><th class="c s">세트×횟수</th><th class="c">강도</th><th class="r">휴식</th></tr></thead><tbody>${s.exercises.map(x=>`<tr><td>${esc(clean(x.name))}<small>${esc(x.tip||'')}</small></td><td class="c s">${esc(x.sets)}×${esc(x.reps)}</td><td class="c">${esc(x.intensity)}</td><td class="r">${esc(x.rest)}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div></section>
+ <section class="card"><h2>주의사항</h2><div class="notes">${esc(String(p.notes||'').trim())}</div></section>`:''}
+ <button class="btn dark big" data-go="log">플랜 확정하고 수업 일지로 가기</button></div>`;
+}
+
+/* --- STEP 3: 회원일지 --- */
+const PARTS=['하체','등','가슴','어깨','팔','코어','유산소','전신'];
+const EXN=['레그프레스','바벨 백 스쿼트','루마니안 데드리프트','불가리안 스플릿 스쿼트','바벨 힙 쓰러스트','레그컬','레그 익스텐션','데드리프트','렛 풀다운','시티드 케이블 로우','바벨 벤트오버 로우','원암 덤벨 로우','풀업','바벨 플랫 벤치프레스','덤벨 플랫 벤치프레스','덤벨 플라이','펙덱 플라이 머신','케이블 크로스오버','덤벨 숄더 프레스','덤벨 래터럴 레이즈','페이스 풀','바벨 컬','해머 컬','케이블 푸시다운','케이블 크런치','행잉 레그 레이즈','사이클 인터벌','트레드밀 걷기'];
+function blankLog(){const l=L();const last=l[l.length-1];return {id:uid8(),no:nextNo(),date:today(),parts:last?[...last.parts]:[],rows:last?last.rows.map(r=>({n:r.n,kg:r.kg,sets:r.sets,rpe:''})):[{n:'',kg:'',sets:'',rpe:''},{n:'',kg:'',sets:'',rpe:''},{n:'',kg:'',sets:'',rpe:''}],sleep:'',water:'',cond:'보통',points:['','',''],isNew:true}}
+function vLog(){
+ const m=M(),ev=lastEval(m),l=L();
+ if(!logDraft)logDraft=blankLog();
+ const d=logDraft,last=l.filter(x=>x.id!==d.id).slice(-1)[0];
+ const names=new Set(EXN);if(ev&&ev.plan)ev.plan.strength.sessions.forEach(s=>s.exercises.forEach(x=>names.add(clean(x.name))));
+ $('#main').innerHTML=`<div class="lg" style="display:flex;flex-direction:column;gap:16px">
+ <div class="head"><div><div class="kick">STEP 3 · ${d.no}회차${d.isNew?' · 새 일지':' · 저장된 일지'}</div><h1>회원일지</h1></div>
+  <div class="acts"><label class="field" style="flex-direction:row;align-items:center;gap:8px">날짜<input type="date" id="lDate" value="${esc(d.date)}" style="width:170px"></label>${d.isNew?'':'<button class="btn" id="newLog">＋ 새 일지</button>'}</div></div>
+ ${(()=>{const cs=compsOf(m),lc=cs[cs.length-1];const out=[];if(lc&&diffD(lc.date,today())>=COMP_EVERY-1)out.push(`<button class="btn sm mint" data-go="comp">체성분 검사일이에요 (마지막 ${shortD(lc.date)})</button>`);if(ev&&diffD(ev.date,today())>=EVAL_EVERY-1)out.push(`<button class="btn sm" id="goNewEval">한 달 체력평가 할 때예요</button>`);return out.length?`<div class="acts">${out.join('')}</div>`:''})()}
+ <div class="strip"><span class="k">플랜 기준</span>${ev?`<span>강도 <b>${rpeWord(ev.res.rpeMax)}</b></span><span>우선순위 <b>${esc(ev.res.pr)}</b></span>`:'<span>체력평가를 하면 기준이 표시돼요</span>'}${last&&last.rows[0]&&last.rows[0].n?`<span class="m">지난 수업(${last.no}회차): ${esc(last.rows[0].n)} ${esc(last.rows[0].kg)}${last.rows[0].kg?'kg':''} ${esc(fmtSets(last.rows[0].sets))}</span>`:''}</div>
+ ${l.length?`<div class="hist" aria-label="지난 일지">${l.map(x=>`<button class="chip${x.id===d.id?' on':''}" data-log="${esc(x.id)}">${x.no}회차 · ${shortD(x.date)}</button>`).join('')}</div>`:''}
+ <div class="lgg">
+  <section class="card" style="display:flex;flex-direction:column;gap:14px">
+   <div class="chips" role="group" aria-label="운동 부위">${PARTS.map(p=>`<button class="chip${d.parts.includes(p)?' on':''}" data-part="${p}" aria-pressed="${d.parts.includes(p)}">${p}</button>`).join('')}</div>
+   <datalist id="exl">${[...names].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+   <table class="tbl"><thead><tr><th>운동</th><th style="width:64px">무게(kg)</th><th style="width:72px">횟수</th><th style="width:52px">세트</th><th style="width:84px">강도</th><th style="width:30px"></th></tr></thead>
+   <tbody id="rows">${d.rows.map((r,k)=>rowHtml(r,k,ev)).join('')}</tbody></table>
+   <div id="overMsg"></div>
+   <button class="btn sm" id="addRow" style="align-self:flex-start">＋ 운동 추가</button>
+   <div class="cond"><label class="mi">수면<input data-c="sleep" value="${esc(d.sleep)}" placeholder="6시간"></label><label class="mi">수분<input data-c="water" value="${esc(d.water)}" placeholder="1.5L"></label><label class="mi">컨디션<select data-c="cond">${['좋음','보통','피곤함','통증 있음'].map(o=>`<option${d.cond===o?' selected':''}>${o}</option>`).join('')}</select></label></div>
+  </section>
+  <section class="card kp"><h2 style="margin:0">오늘의 키포인트</h2>
+   <div id="kps">${d.points.map((p,k)=>kpHtml(p,k)).join('')}</div>
+   <button class="btn sm" id="addKp" style="align-self:flex-start">＋ 키포인트 추가</button>
+   <div><div class="sec">내 문장 모음 · 눌러서 넣기</div><div class="phr">${settings.phrases.map((p,k)=>`<button data-ph="${k}">${esc(p)}</button>`).join('')}</div><div class="note" style="margin-top:6px">키포인트 칸 옆 ☆를 누르면 문장 모음에 저장돼요</div></div>
+   <button class="btn mint big" id="shareLog">카카오톡으로 일지 보내기</button>
+   <button class="btn big" id="saveLog">저장</button>
+   ${d.isNew?'':'<button class="btn sm" id="delLog" style="align-self:flex-start;color:#b42318">이 일지 삭제</button>'}
+  </section>
+ </div></div>`;
+ checkOver();
+}
+// 횟수·세트 칸 ↔ 시트 형식("15x3"). 쉼표가 있는 기록("20,15x3")은 나누지 않고 횟수 칸에 그대로 둡니다.
+function splitSets(s){s=String(s||'').trim();const m=s.match(/^([^,]*?)\s*[xX×*]\s*(\d+)$/);return m&&m[1]?{reps:m[1].trim(),n:m[2]}:{reps:s,n:''}}
+function joinSets(reps,n){reps=String(reps||'').trim();n=String(n||'').replace(/[^0-9]/g,'');return n?(reps?reps+'x'+n:'x'+n):reps}
+function fmtSets(s){const o=splitSets(s);if(!o.n)return s||'';const r=/^\d+$/.test(o.reps)?o.reps+'회':o.reps;return r+' × '+o.n+'세트'}
+// 강도 버튼: 여유=6, 적당=8, 한계=10 으로 저장
+const RPEB=[['여유','6'],['적당','8'],['한계','10']];
+function rpeOver(v,ev){return !!ev&&!!num(v)&&num(rpeBucket(v))>num(rpeBucket(ev.res.rpeMax))}
+function rpeWord(mx){return mx<=6?'여유까지':mx<=8?'적당까지':'한계까지'}
+function rpeBucket(v){const x=num(v);if(!x)return '';return x<=6?'6':x<=8?'8':'10'}
+const RPED={'6':'3개 이상 더 가능','8':'1~2개 더 가능','10':'더 못 함'};
+function rpeHtml(r,k,ev){const cur=rpeBucket(r.rpe);const w=(RPEB.find(x=>x[1]===cur)||[''])[0];return `<div class="rpew"><button type="button" class="rpe1${cur?' on':''}${cur&&rpeOver(cur,ev)?' over':''}" data-rpeopen="${k}" aria-haspopup="true" aria-label="강도 선택">${w||'선택'}</button></div>`}
+function rpeMenu(k){const r=logDraft.rows[k];const cur=rpeBucket(r.rpe);return `<div class="rpem" role="menu">${RPEB.map(([t,v])=>`<button type="button" role="menuitemradio" aria-checked="${cur===v}" class="${cur===v?'on':''}" data-rpe="${v}" data-rr="${k}"><b>${t}</b><span>${RPED[v]}</span></button>`).join('')}${cur?`<button type="button" class="clr" data-rpe="" data-rr="${k}">지우기</button>`:''}</div>`}
+function closeRpe(){document.querySelectorAll('.rpem').forEach(x=>x.remove())}
+function rowHtml(r,k,ev){const ss=splitSets(r.sets);return `<tr><td class="nm"><input list="exl" data-r="${k}" data-f="n" value="${esc(r.n)}" aria-label="운동 이름"></td><td><input inputmode="decimal" data-r="${k}" data-f="kg" value="${esc(r.kg)}" placeholder="20" aria-label="무게"></td><td><input data-r="${k}" data-f="reps" value="${esc(ss.reps)}" placeholder="15" aria-label="횟수"></td><td><input inputmode="numeric" data-r="${k}" data-f="setn" value="${esc(ss.n)}" placeholder="3" aria-label="세트"></td><td>${rpeHtml(r,k,ev)}</td><td><button class="del" data-delr="${k}" aria-label="이 운동 삭제">×</button></td></tr>`}
+function kpHtml(p,k){return `<div class="kpi"><span class="n">${k+1}</span><input data-kp="${k}" value="${esc(p)}" placeholder="오늘 꼭 기억할 점"><button class="del" data-star="${k}" aria-label="문장 모음에 저장">☆</button><button class="del" data-delk="${k}" aria-label="키포인트 삭제">×</button></div>`}
+function setRepProblem(t){const v=(t||'').replace(/\s/g,'').replace(/[×X*]/g,'x');if(!v)return '';if(/x$/.test(v))return '세트 수가 빠졌어요';if(/,$/.test(v))return '쉼표 뒤가 비었어요';if(/,,/.test(v))return '쉼표가 두 번 있어요';if(/xx/.test(v))return 'x가 두 번 있어요';return ''}
+function markSetReps(){const out=[];document.querySelectorAll('#rows input[data-f="reps"]').forEach(i=>{const r=logDraft.rows[+i.dataset.r];const tr=i.closest('tr'),sn=tr.querySelector('[data-f="setn"]');let why=r&&r.n?setRepProblem(r.sets):'';if(!why&&r&&r.n&&sn.value.trim()&&!i.value.trim())why='횟수가 비었어요';i.classList.toggle('warn',!!why);sn.classList.toggle('warn',!!why&&/세트/.test(why));if(why)out.push(esc(r.n)+' “'+esc(r.sets||'')+'” → '+why)});return out}
+function checkOver(){const ev=lastEval(M());const box=$('#overMsg');if(!box)return;if(!ev){box.innerHTML='';return}const o=logDraft.rows.filter(r=>rpeOver(r.rpe,ev)&&r.n);box.innerHTML=o.length?`<div class="overmsg">${o.map(r=>esc(r.n)).join(', ')}: 강도가 플랜 기준(${rpeWord(ev.res.rpeMax)})보다 높아요. 다음 세트 무게를 확인해 주세요.</div>`:''}
+
+/* --- STEP 4: 체성분 검사 (2주마다) --- */
+let compDraft=null;
+function blankComp(){const o={id:uid8(),date:today()};CK.forEach(k=>o[k]=k.startsWith('seg')?'표준':'');return o}
+function vComp(){
+ const m=M(),cs=compsOf(m);
+ if(!compDraft)compDraft={c:blankComp(),isNew:true};
+ const c=compDraft.c,isNew=compDraft.isNew,ro=c.src==='eval';
+ const prev=cs.filter(x=>x.date<c.date&&x.id!==c.id).slice(-1)[0]||(isNew?cs[cs.length-1]:null);
+ const mi=(k,l,u)=>`<label class="mi">${l}<input inputmode="decimal" data-cp="${k}" value="${esc(c[k])}" placeholder="${prev?esc(prev[k]):''}"${ro?' readonly':''}><span class="u">${u}${prev&&prev[k]?' · 지난 '+esc(prev[k]):''}</span></label>`;
+ const sg=(k,l)=>`<label class="mi seg">${l}<select data-cp="${k}"${ro?' disabled':''}>${['표준 이상','표준','표준 이하'].map(o=>`<option${c[k]===o?' selected':''}>${o}</option>`).join('')}</select></label>`;
+ $('#main').innerHTML=`<div class="ev" style="display:flex;flex-direction:column;gap:18px">
+ <div class="head"><div><div class="kick">STEP 4 · 2주마다 인바디 · ${isNew?'새 검사':fmtD(c.date)+(ro?' 체력평가 때 측정':' 검사')}</div><h1>체성분 검사</h1></div>
+ <div class="chips">${cs.slice(-6).map(x=>`<button class="chip${x.id===c.id?' on':''}" data-cps="${esc(x.id)}">${shortD(x.date)}${x.src==='eval'?' 평가':''}</button>`).join('')}<button class="chip${isNew?' on':''}" data-cps="">＋ 새 검사</button></div></div>
+ <div class="grid2">
+  <section class="card">
+   <div class="row"><label class="field" style="flex:1 1 150px">검사일<input type="date" data-cp="date" value="${esc(c.date)}"${ro?' readonly':''}></label></div>
+   <div><div class="sec">인바디 결과</div><div class="mg mg4">${mi('weight','체중','kg')}${mi('smm','골격근량','kg')}${mi('fat','체지방량','kg')}${mi('bf','체지방률','%')}${mi('bmr','기초대사량','kcal')}${mi('visc','내장지방 레벨','')}${mi('waist','허리둘레','cm')}</div>
+   <div class="mg mg5" style="margin-top:8px">${sg('segLA','왼팔')}${sg('segRA','오른팔')}${sg('segTR','몸통')}${sg('segLL','왼다리')}${sg('segRL','오른다리')}</div></div>
+   ${ro?`<p class="note">체력평가 때 잰 체성분이에요. 고치려면 체력평가 화면에서 수정해 주세요.</p>`:`<button class="btn dark big" id="saveComp">${isNew?'저장하고 다음 2주 목표 잡기':'이 검사 수정 저장'}</button>${isNew?'':'<button class="btn sm" id="delComp" style="align-self:flex-start;color:#b42318">이 검사 삭제</button>'}`}
+  </section>
+  <section class="dcard res" id="compBox" aria-live="polite"></section>
+ </div></div>`;
+ updComp();
+}
+function updComp(){
+ const m=M(),cs=compsOf(m),c=compDraft.c;
+ const prev=cs.filter(x=>x.date<c.date&&x.id!==c.id).slice(-1)[0];
+ const box=$('#compBox');if(!box)return;
+ if(!num(c.weight)||!num(c.bf)){box.innerHTML=`<h2 style="font-size:17px">2주 결과 · 다음 목표</h2><div class="wait">체중과 체지방률을 넣으면 지난 검사와 비교하고 다음 2주 목표를 잡아요.</div>`;return}
+ const dl=(k,u,down)=>{if(!prev||!num(prev[k])||!num(c[k]))return '';const d=r1(num(c[k])-num(prev[k]));const good=down?d<0:d>0;return `<span class="dlt${d===0?'':good?'':' bad'}">${d>0?'+':''}${d}${u}</span>`};
+ const pg=prev?compGoals(prev,m):null;
+ const ng=compGoals(c,m);
+ box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:17px">2주 결과 · 다음 목표</h2>${prev?`<span class="note" style="color:#a3a3a3">지난 검사 ${shortD(prev.date)} 대비</span>`:''}</div>
+ <div class="cmpg"><div>체중<b>${esc(c.weight)}kg</b>${dl('weight','kg',num(c.bf)>(m.gender==='여'?28:20))}</div><div>골격근량<b>${esc(c.smm||'-')}kg</b>${dl('smm','kg',false)}</div><div>체지방률<b>${esc(c.bf)}%</b>${dl('bf','%p',true)}</div></div>
+ ${pg?`<div><div class="note" style="color:#a3a3a3;margin-bottom:6px">지난 2주 목표 결과</div><div class="cmpg">${pg.map(g=>{const now=num(c[g.k]);const j=judge(g,now);return `<div>${g.label} ${g.keep?'유지':g.goal+g.unit}<b>${now}${g.unit}</b><span class="pill ${j[1]}">${j[0]}</span></div>`}).join('')}</div></div>`:'<p class="note" style="color:#a3a3a3">첫 검사예요. 다음 검사부터 목표 달성 여부가 나와요.</p>'}
+ <div><div class="note" style="color:#a3a3a3;margin-bottom:6px">다음 2주 목표 · ${shortD(addDays(c.date,COMP_EVERY))} 검사</div><div class="goals">${ng.map(x=>`<div>${x.label}<br>${x.now}${x.unit} → <b>${x.keep?'유지':x.goal+x.unit}</b></div>`).join('')}</div></div>
+ ${cs.length>=2||prev?`<div class="sum">${prev&&num(prev.bf)&&num(c.bf)<num(prev.bf)?'<b>체지방률이 내려가고 있어요.</b> ':''}${prev&&num(prev.smm)&&num(c.smm)>num(prev.smm)?'<b>근육량이 늘었어요.</b> ':''}변화 흐름은 <b>변화 그래프</b>에서 볼 수 있어요.</div>`:''}
+ <button class="btn mint" id="shareComp">체성분 결과 보내기</button>`;
+}
+
+/* --- STEP 5: 변화 그래프 --- */
+function trend(list,k,label,unit,down,goal){
+ const vals=list.map(c=>num(c[k])).filter(Boolean);const pts=list.filter(c=>num(c[k]));if(vals.length<2)return '';
+ const W=300,H=120,px=26,top=22,bot=24;let lo=Math.min(...vals,goal||Infinity),hi=Math.max(...vals,goal||-Infinity);const pad2=(hi-lo)*0.2||1;lo-=pad2;hi+=pad2;
+ const X=i=>px+i*(W-px*2)/(pts.length-1),Y=v=>top+(hi-v)/(hi-lo)*(H-top-bot);
+ const line=pts.map((c,i)=>X(i).toFixed(1)+','+Y(num(c[k])).toFixed(1)).join(' ');
+ const d=r1(vals[vals.length-1]-vals[0]),good=down?d<0:d>0;
+ return `<div class="trc"><div class="t"><span>${label}</span><span class="dlt${d===0||down===null?'':good?'':' bad'}"${down===null?' style="background:#f0f0f0;color:#4a4a4a"':''}>${d>0?'+':''}${d}${unit}</span></div><div class="v">${vals[vals.length-1]}${unit}</div>
+ <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} 변화: ${vals[0]}에서 ${vals[vals.length-1]}${unit}">${goal?`<line x1="${px}" x2="${W-px}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}" stroke="#00b894" stroke-dasharray="4 4"/><text x="${px}" y="${(Y(goal)-5).toFixed(1)}" text-anchor="start" font-size="11" fill="#00785f">목표 ${goal}</text>`:''}<polyline points="${line}" fill="none" stroke="#141414" stroke-width="2.5"/>${pts.map((c,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(num(c[k])).toFixed(1)}" r="${i===pts.length-1?5:3.5}" fill="${i===pts.length-1?'#00d4aa':'#141414'}"/>`).join('')}${pts.map((c,i)=>i===0||i===pts.length-1||pts.length<=5?`<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#8a8a8a">${shortD(c.date)}</text>`:'').join('')}</svg></div>`;
+}
+function vRecheck(){
+ const m=M(),evs=m.evals||[],cs=compsOf(m);
+ if(evs.length<2&&cs.length<2){$('#main').innerHTML=`<div class="card empty"><h2>비교할 기록이 아직 없어요</h2><p>체성분 검사를 2번 이상 하면 체성분 그래프가, 체력평가를 2번 이상 하면 체력 비교가 여기에 나와요.</p><div class="acts" style="justify-content:center;margin-top:12px"><button class="btn dark" data-go="comp">체성분 검사 하기</button><button class="btn" id="goNewEval">체력평가 하기</button></div></div>`;return}
+ const lc=cs[cs.length-1],pc=cs[cs.length-2],ng=lc?compGoals(lc,m):[];
+ const gOf=k=>{const g=ng.find(x=>x.k===k);return g&&!g.keep?g.goal:null};
+ let fit='';
+ if(evs.length>=2){
+  const a=evs[evs.length-2],b=evs[evs.length-1],ra=a.res,rb=b.res;
+  const dv=rb.axV.map((v,i)=>v-ra.axV[i]);
+  const fd=(x,u,dn)=>{const s2=(x>0?'+':'')+r1(x)+u;const good=dn?x<0:x>0;return `<span class="dlt${x===0?'':good?'':' bad'}">${x===0?'변화 없음':s2}</span>`};
+  const rows=[['레그프레스 1RM',ra.lpRaw,rb.lpRaw,'kg',false],['벤치 1RM',ra.bp,rb.bp,'kg',false],['푸시업',a.inp.pu,b.inp.pu,'회',false],['회복심박',a.inp.step,b.inp.step,'bpm',true]];
+  const bi=dv.indexOf(Math.max(...dv)),wi=rb.weak[0];
+  fit=`<h2 style="font-size:20px;font-weight:900;margin-top:6px">체력 · 한 달 비교 <span class="note">${fmtD(a.date)} → ${fmtD(b.date)}</span></h2>
+  <div class="grid2">
+  <section class="dcard" style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:17px">종합 점수</h2>
+   <div class="big"><span class="a">${ra.total}</span><span class="a">→</span><span class="b">${rb.total}</span>${fd(rb.total-ra.total,'점',false)}</div>
+   ${radar(rb.axV,rb.axG,ra.axV,{delta:dv.map(x=>(x>0?'+':'')+x)})}
+   <div class="leg"><span><i style="width:18px;border-top:2px dashed #9a9a9a"></i>지난 평가</span><span><i style="width:18px;height:3px;background:var(--mint)"></i>이번 평가</span></div>
+   <div class="sum">${Math.max(...dv)>0?`<b>가장 많이 좋아진 곳은 ${AX[bi]}이에요.</b> `:'<b>큰 변화는 아직 없어요.</b> '}${wi!==undefined?`다음 한 달은 ${AX[wi]}을 한 단계 더 올려요.`:'모든 항목이 보통 이상이라 강도를 올릴 때예요.'}</div>
+  </section>
+  <div style="display:flex;flex-direction:column;gap:18px">
+   <section class="card"><h2>체력 측정값</h2><table class="tbl"><thead><tr><th>항목</th><th>지난</th><th>이번</th><th style="text-align:right">변화</th></tr></thead><tbody>${rows.map(([n,x,y,u,dn])=>`<tr><td style="font-weight:700;padding:10px 4px">${n}</td><td style="color:#6b6b6b">${esc(x)}${u}</td><td style="font-weight:700">${esc(y)}${u}</td><td style="text-align:right">${fd(num(y)-num(x),u,dn)}</td></tr>`).join('')}</tbody></table></section>
+   <section class="card"><h2>지난 한 달 체력 목표 결과</h2><div class="gres">${fitGoals(a).map(g=>{const now=fitNow(b,g.k),j=judge(g,now);return `<div><div class="t"><span>${g.label}</span><span class="pill ${j[1]}">${j[0]}</span></div><b>${now}${g.unit}</b><small>목표 ${g.goal}${g.unit}</small></div>`}).join('')}</div></section>
+  </div></div>`;
+ }else fit=`<section class="card"><h2>체력 · 한 달 비교</h2><p class="note">체력평가를 한 번 더 하면 지난 평가와 비교한 결과가 여기에 나와요.${evs.length?(diffD(today(),addDays(evs[evs.length-1].date,EVAL_EVERY))<=0?' 지금 한 달 평가를 할 때예요.':' 다음 평가는 '+fmtD(addDays(evs[evs.length-1].date,EVAL_EVERY))+'예요.'):''}</p><button class="btn sm" id="goNewEval">체력평가 하기</button></section>`;
+ $('#main').innerHTML=`<div class="rc" style="display:flex;flex-direction:column;gap:18px">
+ <div class="head"><div><div class="kick">STEP 5 · 체성분은 2주, 체력은 한 달마다</div><h1>변화 그래프</h1></div><div class="acts"><button class="btn mint" id="shareChange">변화 리포트 보내기</button></div></div>
+ ${cs.length>=2?`<section class="card"><h2>체성분 추이 · ${cs.length}번 검사 <span class="note">${fmtD(cs[0].date)} → ${fmtD(lc.date)} · 점선은 다음 2주 목표</span></h2><div class="trs">${trend(cs,'weight','체중','kg',num(lc.bf)>(m.gender==='여'?28:20)?true:null,gOf('weight'))}${trend(cs,'smm','골격근량','kg',false,gOf('smm'))}${trend(cs,'bf','체지방률','%',true,gOf('bf'))}</div></section>`:`<section class="card"><h2>체성분 추이</h2><p class="note">체성분 검사를 한 번 더 하면 그래프가 그려져요.</p><button class="btn sm" data-go="comp">체성분 검사 하기</button></section>`}
+ ${fit}</div>`;
+}
+
+/* ---------- share cards ---------- */
+const head=(t,d)=>`<div class="tb"><b><span class="lg2">B</span>BODY SPECTRUM</b><span>${fmtD(d)}</span></div><h3>${t}</h3>`;
+const foot=`<div class="ft"><span>담당 트레이너 ${esc(settings.trainer||'')}</span><span>바디스펙트럼 · 강남역 5번 출구</span></div>`;
+function cardLog(){const m=M(),d=logDraft,ev=lastEval(m);const rows=d.rows.filter(r=>r.n);const pts=d.points.filter(Boolean);
+ return `<div class="top">${head(esc(m.name)+'님 PT 일지',d.date)}<div style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:#d4d4d4"><span style="padding:3px 8px;border-radius:6px;background:#00d4aa;color:#121212;font-weight:700">${num(m.total)?d.no+' / '+num(m.total)+'회':d.no+'회차'}</span>${esc(d.parts.join(' · '))}</div></div>
+ <div class="bd"><div><div style="font-size:13px;font-weight:700;color:#5c5c5c;margin-bottom:4px">오늘 한 운동</div>${rows.map(r=>`<div class="ln"><b>${esc(r.n)}</b><span>${esc(r.kg)}${r.kg&&!isNaN(r.kg)?'kg':''}${r.kg&&r.sets?' · ':''}${esc(fmtSets(r.sets))}</span></div>`).join('')||'<div class="ln"><span>기록 없음</span></div>'}</div>
+ ${pts.length?`<div class="kb"><div class="t">오늘의 키포인트</div>${pts.map((p,k)=>`<div class="kq"><i>${k+1}</i><span>${esc(p)}</span></div>`).join('')}</div>`:''}
+ <div class="c3"><div>수면<b>${esc(d.sleep||'-')}</b></div><div>수분<b>${esc(d.water||'-')}</b></div><div>컨디션<b>${esc(d.cond)}</b></div></div>
+ ${ev?`<div class="ed" style="display:flex;justify-content:space-between;gap:8px"><div><span style="font-size:12px;color:#5c5c5c">현재 운동 방향</span><b style="margin:2px 0 0">${esc(ev.res.pr)} 강화</b></div><div style="text-align:right"><span style="font-size:12px;color:#5c5c5c">다음 체성분 검사</span><b style="margin:2px 0 0">${(()=>{const cs=compsOf(m),lc=cs[cs.length-1];return lc?fmtD(addDays(lc.date,COMP_EVERY)).slice(5):'-'})()}</b></div></div>`:''}</div>`}
+const PLAIN={'체성분':'몸 구성','상체 근력':'상체 힘','하체 근력':'다리 힘','근지구력':'지구력','심폐':'숨찬 운동 체력'};
+function cardConsult(){const m=M(),evs=m.evals,ev=evs[evSel>=0&&evs[evSel]?evSel:evs.length-1],r=ev.res,p=ev.plan;
+ const how=`${p?p.strength.frequency.replace('주 ','주 ')+', '+p.strength.duration+'씩 ':''}${r.weak.length?r.weak.map(k=>PLAIN[AX[k]]).join('과 ')+'을 키우는 운동을 중심으로':'전신을 고르게 쓰는 운동으로'} 시작해요. 처음 4주는 자세를 익히는 데 집중하고, 조금씩 무게를 올려요.`;
+ return `<div class="top">${head(esc(m.name)+'님 체력평가',ev.date)}<div style="display:flex;align-items:baseline;gap:6px;margin-top:6px"><span style="font-size:54px;font-weight:900;line-height:1">${r.total}</span><span style="color:#a3a3a3">/ 100</span><span style="margin-left:auto;padding:4px 10px;border-radius:6px;background:#00d4aa;color:#121212;font-size:13px;font-weight:900">${LEVELS[r.lvIdx].title}</span></div>${radar(r.axV,r.axG)}</div>
+ <div class="bd"><div class="two"><div style="background:#f2fbf8"><span class="t" style="color:#00785f">잘하고 있는 점</span>${PLAIN[AX[r.best]]}이 좋아요</div><div style="background:#fff7e6"><span class="t" style="color:#9a5b00">채워갈 점</span>${r.weak.length?r.weak.map(k=>PLAIN[AX[k]]).join(', '):'지금 균형을 유지해요'}</div></div>
+ <div><div style="font-size:14px;font-weight:700;margin-bottom:4px">2주 뒤 몸 구성 목표</div>${compGoals(ev.inp,m).map(g=>`<div class="ln"><span>${g.label==='골격근량'?'근육량':g.label}</span><span>${g.now}${g.unit} → <b style="color:#00785f">${g.keep?'유지':g.goal+g.unit}</b></span></div>`).join('')}</div>
+ <div><div style="font-size:14px;font-weight:700;margin-bottom:4px">한 달 뒤 체력 목표</div>${fitGoals(ev).map(g=>`<div class="ln"><span>${g.label==='회복심박'?'운동 후 회복 심박':g.label==='레그프레스 1RM'?'다리 힘 (레그프레스)':g.label==='벤치 1RM'?'상체 힘 (벤치)':g.label}</span><span>${g.now}${g.unit} → <b style="color:#00785f">${g.goal}${g.unit}</b></span></div>`).join('')}</div>
+ <div class="ed"><b>이렇게 운동해요 <span style="font-size:11px;color:#8a8a8a;font-weight:500" class="edh">자동 생성 · 눌러서 수정</span></b><div contenteditable="true" id="howTxt">${esc(how)}</div></div></div>${foot}`}
+function cardChange(){const m=M(),evs=m.evals||[],cs=compsOf(m);const fc=cs[0],lc=cs[cs.length-1];
+ const ln=(n,x,y,u)=>`<div class="ln"><span>${n}</span><span>${esc(x)}${u} → <b style="color:#00785f">${esc(y)}${u}</b></span></div>`;
+ let fit='';if(evs.length>=2){const a=evs[evs.length-2],b=evs[evs.length-1];fit=`<div><div style="font-size:14px;font-weight:700;margin-bottom:4px">체력 · 지난 평가 대비</div>${ln('종합 점수',a.res.total,b.res.total,'점')}${ln('다리 힘(1RM)',a.res.lpRaw,b.res.lpRaw,'kg')}${ln('운동 후 회복 심박',a.inp.step,b.inp.step,'bpm')}</div>`}
+ const best=cs.length>=2&&num(lc.bf)<num(fc.bf)?'체지방률이 꾸준히 내려가고 있어요':'꾸준히 변화를 만들고 있어요';
+ return `<div class="top">${head(esc(m.name)+'님의 변화',lc?lc.date:today())}${cs.length>=2?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">${[['체중','weight','kg'],['근육량','smm','kg'],['체지방률','bf','%']].map(([n,k,u])=>{const d=r1(num(lc[k])-num(fc[k]));return `<div style="background:#1e1e1e;border-radius:10px;padding:10px;font-size:12px;color:#a3a3a3">${n}<b style="display:block;font-size:20px;color:#fff">${esc(lc[k])}${u}</b><span style="color:#00d4aa;font-weight:700">${d>0?'+':''}${d}${u}</span></div>`}).join('')}</div><div style="font-size:12px;color:#a3a3a3;margin-top:8px">${fmtD(fc.date)}부터 ${cs.length}번 측정</div>`:''}</div>
+ <div class="bd">${cs.length>=2?`<div><div style="font-size:14px;font-weight:700;margin-bottom:4px">몸 구성 · 처음 대비</div>${ln('체중',fc.weight,lc.weight,'kg')}${ln('근육량',fc.smm,lc.smm,'kg')}${ln('체지방률',fc.bf,lc.bf,'%')}</div>`:''}${fit}
+ <div class="ed"><b>트레이너 한마디 <span style="font-size:11px;color:#8a8a8a;font-weight:500" class="edh">눌러서 수정</span></b><div contenteditable="true">${esc(best+'. 지금처럼 함께 가요!')}</div></div></div>${foot}`}
+function cardReport(){const m=M(),evs=m.evals,ev=evs[evSel>=0&&evs[evSel]?evSel:evs.length-1],r=ev.res,p=ev.plan,lv=LEVELS[r.lvIdx];
+ const pc=g=>g<=2?'background:#e6faf5;color:#00785f':g===3?'background:#f0f0f0;color:#4a4a4a':'background:#fff1dc;color:#9a5b00';
+ const sch=p?Object.entries(p.schedule).map(([d,t])=>{const st=/휴식/.test(t)?'background:#f4f4f4;color:#6b6b6b':(/^유산소/.test(t)?'background:#e6faf5;color:#00785f':'background:#121212;color:#fff');return `<div style="${st}">${d}<b>${esc(t)}</b></div>`}).join(''):'';
+ return `<div class="top">${head(esc(m.name)+'님 체력평가 리포트',ev.date)}<div style="display:flex;align-items:baseline;gap:6px;margin-top:6px"><span style="font-size:54px;font-weight:900;line-height:1">${r.total}</span><span style="color:#a3a3a3">/ 100</span><span style="margin-left:auto;padding:4px 10px;border-radius:6px;background:#00d4aa;color:#121212;font-size:13px;font-weight:900">${lv.title}</span></div>
+ <div style="font-size:14px;color:#d4d4d4;margin-top:6px">${esc(lv.msg)}${p?' · '+esc(clean(p.patternLabel)):''}</div>${radar(r.axV,r.axG)}</div>
+ <div class="bd">
+  <div><div class="rh">항목별 분석</div>${r.items.map(x=>`<div class="ai"><b>${x.t}<span style="${pc(x.g)}">${GL[x.g]}</span></b>${esc(x.x)}</div>`).join('')}</div>
+  <div class="kb"><div class="t">종합 의견</div><div class="tx" contenteditable="true">${esc(lv.detail+' '+r.prog)}</div></div>
+  ${p?`<div><div class="rh">주간 스케줄 · ${esc(p.strength.frequency)}, 회당 ${esc(p.strength.duration)}</div><div class="wk7">${sch}</div></div>
+  <div><div class="rh">근력 운동</div>${p.strength.sessions.map(s=>`<div class="ss"><div class="t">${esc(clean(s.day))}</div>${s.exercises.map(x=>`<div class="ln"><span>${esc(clean(x.name))}</span><span>${esc(x.sets)}×${esc(x.reps)} · ${esc(x.intensity)}</span></div>`).join('')}</div>`).join('')}</div>
+  <div><div class="rh">유산소</div><div class="tx">${esc(p.cardio.frequency)} · ${esc(p.cardio.type)} · ${esc(p.cardio.duration)}\n목표 심박 ${esc(p.cardio.targetHR)}\n${esc(p.cardio.structure)}</div></div>
+  <div><div class="rh">4주 진행 계획</div>${p.weekly_progression.map(w=>`<div class="ln"><span><b>${esc(w.week)}</b> ${esc(w.focus)}</span><span>강도 ${esc(w.intensity)}</span></div>`).join('')}</div>`:''}
+  <div class="two"><div style="background:#f2fbf8"><span class="t" style="color:#00785f">2주 뒤 몸 구성 목표</span>${compGoals(ev.inp,m).map(g=>`${g.label==='골격근량'?'근육량':g.label} ${g.keep?'유지':g.goal+g.unit}`).join('<br>')}</div><div style="background:#f2fbf8"><span class="t" style="color:#00785f">한 달 뒤 체력 목표</span>${fitGoals(ev).map(g=>`${g.label.replace(' 1RM','')} ${g.goal}${g.unit}`).join('<br>')}</div></div>
+  ${p?`<div class="ed" style="background:#fff7e6;border-color:#fcd9a0"><b>주의사항</b><div class="tx" style="color:#7a4a06">${esc(String(p.notes||'').trim())}</div></div>`:''}
+ </div>`}
+function cardComp(){const m=M(),cs=compsOf(m),c=compDraft.c,prev=cs.filter(x=>x.date<c.date&&x.id!==c.id).slice(-1)[0],ng=compGoals(c,m);
+ const row=(n,k,u)=>{if(!num(c[k]))return '';const d=prev&&num(prev[k])?r1(num(c[k])-num(prev[k])):null;return `<div class="ln"><span>${n}</span><span>${prev&&num(prev[k])?esc(prev[k])+u+' → ':''}<b style="color:#00785f">${esc(c[k]||'-')}${u}</b>${d!==null?` <span style="color:#8a8a8a">(${d>0?'+':''}${d})</span>`:''}</span></div>`};
+ return `<div class="top">${head(esc(m.name)+'님 체성분 검사',c.date)}<div style="font-size:13px;color:#d4d4d4;margin-top:6px">${prev?'지난 검사 '+fmtD(prev.date)+' 대비':'첫 체성분 검사'}</div></div>
+ <div class="bd"><div>${row('체중','weight','kg')}${row('근육량','smm','kg')}${row('체지방량','fat','kg')}${row('체지방률','bf','%')}${row('내장지방 레벨','visc','')}</div>
+ <div class="kb"><div class="t">다음 2주 목표 · ${fmtD(addDays(c.date,COMP_EVERY))} 검사</div>${ng.map((g,k)=>`<div class="kq"><i>${k+1}</i><span>${g.label==='골격근량'?'근육량':g.label} ${g.keep?'지금처럼 유지':g.goal+g.unit+'까지'}</span></div>`).join('')}</div></div>${foot}`}
+function cardText(kind){const m=M();
+ if(kind==='log'){const d=logDraft;return `[바디스펙트럼] ${m.name}님 ${d.no}회차 PT 일지 (${fmtD(d.date)})\n\n오늘 한 운동\n`+d.rows.filter(r=>r.n).map(r=>`- ${r.n} ${r.kg}${r.kg&&!isNaN(r.kg)?'kg':''} ${fmtSets(r.sets)}`).join('\n')+(d.points.filter(Boolean).length?`\n\n오늘의 키포인트\n`+d.points.filter(Boolean).map((p,k)=>`${k+1}. ${p}`).join('\n'):'')}
+ const t=$('#shot');return t?t.innerText:''}
+function openShare(kind){
+ shareCtx=kind;
+ const html=kind==='log'?cardLog():kind==='consult'?cardConsult():kind==='report'?cardReport():kind==='comp'?cardComp():cardChange();
+ const md=$('#modal');md.className='modal shareM';
+ md.innerHTML=`<div class="mcard"><h2>${kind==='log'?'회원에게 보낼 일지':kind==='consult'?'회원용 요약 리포트':kind==='report'?'회원용 전체 리포트 (운동처방 포함)':kind==='comp'?'회원용 체성분 결과':'회원용 변화 리포트'}</h2>
+ <div class="shot" id="shot">${html}</div>
+ <p class="hint">이미지를 저장하면 공유 창에서 카카오톡을 골라 회원에게 바로 보낼 수 있어요. 공유 창이 없는 환경에서는 사진첩에 저장한 뒤 카톡에서 보내주세요.</p>
+ <div class="acts"><button class="btn mint" id="saveImg" style="flex:1">이미지 저장 · 공유</button><button class="btn" id="copyTxt" style="flex:1">글로 복사</button></div>
+ <button class="btn" id="closeM">닫기</button></div>`;
+}
+async function saveImage(){
+ const shot=$('#shot');if(!window.html2canvas){toast('이미지 도구를 불러오지 못했어요. 글로 복사를 써 주세요');return}
+ const btn=$('#saveImg');btn.disabled=true;btn.textContent='이미지 만드는 중…';
+ try{
+  shot.classList.add('cap');
+  const cv=await html2canvas(shot,{scale:2,backgroundColor:'#ffffff',useCORS:true});
+  shot.classList.remove('cap');
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const m=M();const name=(m.name+'_'+(shareCtx==='log'?logDraft.no+'회차_일지':shareCtx==='consult'?'체력평가_요약':shareCtx==='report'?'체력평가_전체리포트':shareCtx==='comp'?'체성분_'+compDraft.c.date:'변화_리포트')+'.png').replace(/[^\p{L}\p{N}_. -]/gu,'');
+  const dl=window.claude&&claude.use?await claude.use('downloads'):null;
+  if(!dl){toast('여기서는 파일 저장을 쓸 수 없어요. 화면을 캡처하거나 글로 복사해 주세요');return}
+  await dl.save({filename:name,data:blob});
+  toast('이미지를 저장했어요');
+ }catch(e){shot.classList.remove('cap');if(e&&e.code==='declined')toast('저장을 취소했어요');else toast('이미지를 저장하지 못했어요')}
+ finally{btn.disabled=false;btn.textContent='이미지 저장 · 공유'}
+}
+
+/* ---------- modals ---------- */
+function closeModal(){const md=$('#modal');md.className='modal hide';md.innerHTML='';shareCtx=null}
+function memberModal(){
+ const md=$('#modal');md.className='modal';
+ md.innerHTML=`<form class="mcard" id="mForm"><h2>새 회원 등록</h2>
+ <label class="field">이름<input id="fName" required autocomplete="off"></label>
+ <div class="row"><label class="field">성별<select id="fG"><option>남</option><option>여</option></select></label><label class="field">나이<input id="fA" inputmode="numeric" value="30"></label></div>
+ <div class="row"><label class="field">키(cm)<input id="fH" inputmode="decimal"></label><label class="field">등록 횟수<input id="fT" inputmode="numeric" value="40"></label></div>
+ <div class="acts"><button type="button" class="btn" id="closeM" style="flex:1">취소</button><button class="btn dark" style="flex:1">등록</button></div>
+ ${members.length?`<hr style="border:0;border-top:1px solid #eee;width:100%"><button type="button" class="btn sm" id="askDel" style="align-self:flex-start">🗄 현재 회원(${esc(M()?M().name:'')}) 보관</button>`:''}
+ ${archived.length?`<div class="sec">보관된 회원 · 눌러서 복원 (일지는 그대로 있어요)</div><div class="chips">${archived.map(a=>`<button type="button" class="chip" data-restore="${esc(a.id)}">↩ ${esc(a.name)}</button>`).join('')}</div>`:''}
+ <label class="field">담당 트레이너 이름 (회원 이미지에 표시)<input id="fTr" value="${esc(settings.trainer||'')}"></label></form>`;
+ setTimeout(()=>$('#fName')&&$('#fName').focus(),50);
+}
+function confirmModal(title,msg,ok,fn,color){const md=$('#modal');md.className='modal';md.innerHTML=`<div class="mcard"><h2>${title}</h2><p style="margin:0;color:var(--sub)">${msg}</p><div class="acts"><button class="btn" id="closeM" style="flex:1">취소</button><button class="btn dark" id="okM" style="flex:1;background:${color||'#b42318'};border-color:${color||'#b42318'}">${ok}</button></div></div>`;$('#okM').onclick=async()=>{closeModal();await fn()}}
+
+/* ---------- sample data (only when the trainer asks) ---------- */
+function mkEval(inp,m,date,atNo){const res=analyze(inp,m);return {id:uid8(),date,atNo,inp:{...inp,date},res,plan:planFor(inp,m,res)}}
+function addDays(s,n){const [y,mo,d]=s.split('-').map(Number);const t=new Date(y,mo-1,d+n);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
+async function seed(){
+ const btn=$('#seedBtn');if(btn){btn.disabled=true;btn.textContent='샘플 만드는 중…'}
+ const t=today();
+ const A={id:uid8(),kind:'member',name:'샘플 회원 A',gender:'남',age:32,height:172,total:40,createdAt:new Date().toISOString(),evals:[]};
+ const ai={...blankInp(),ckA:false,weight:'68.2',smm:'28.4',fat:'16.4',bf:'24.1',bmr:'1482',visc:'8',waist:'84',segLL:'표준 이하',segRL:'표준 이하',lpW:'110',lpR:'10',lpA:'45',bpW:'40',bpR:'6',step:'118',hr:'72',pu:'18',su:'26',sq:'32',bps:'124',bpd:'82'};
+ A.evals.push(mkEval(ai,A,addDays(t,-35),0));
+ const B={id:uid8(),kind:'member',name:'샘플 회원 B',gender:'여',age:28,height:162,total:30,createdAt:new Date(Date.now()+1000).toISOString(),evals:[]};
+ const b1={...blankInp(),ckA:true,weight:'58.4',smm:'20.1',fat:'17.9',bf:'30.6',bmr:'1260',visc:'6',waist:'79',segLA:'표준 이하',segRA:'표준 이하',lpW:'70',lpR:'10',lpA:'45',bpW:'20',bpR:'8',step:'124',hr:'78',pu:'9',su:'18',sq:'24',bps:'112',bpd:'74'};
+ const b2={...b1,weight:'56.9',smm:'21.0',fat:'15.4',bf:'27.1',bmr:'1291',visc:'5',waist:'75',segLA:'표준',segRA:'표준',lpW:'90',lpR:'10',bpW:'25',bpR:'8',step:'112',hr:'72',pu:'14',su:'23',sq:'30'};
+ B.evals.push(mkEval(b1,B,addDays(t,-70),0));B.evals.push(mkEval(b2,B,addDays(t,-1),20));
+ const la=[],lb=[];
+ const pa=[['레그프레스',90,'12x4'],['루마니안 데드리프트',20,'12x3'],['렛 풀다운',35,'12x3'],['사이클 인터벌','','10분']];
+ for(let n=1;n<=8;n++)la.push({id:uid8(),no:n,date:addDays(t,-34+n*4),parts:n%2?['하체','유산소']:['등','코어'],rows:pa.map(([x,k,s],j)=>({n:x,kg:k?String(k+n*2.5*(j===0?2:1)):'',sets:s,rpe:String(6+(n%3===0&&j===0?4:0))})),sleep:'6시간',water:'1.5L',cond:'보통',points:n===8?['레그프레스: 내릴 때 무릎이 안쪽으로 모이지 않게','RDL: 바를 허벅지에 붙여서 엉덩이를 뒤로','다음 수업 전까지 하루 30분 걷기']:['내릴 때 3초 천천히','허리는 중립, 갈비뼈는 닫고']});
+ for(let n=15;n<=20;n++)lb.push({id:uid8(),no:n,date:addDays(t,-13+(n-15)*2),parts:['하체','유산소'],rows:[{n:'바벨 힙 쓰러스트',kg:String(30+n),sets:'12x4',rpe:'8'},{n:'레그프레스',kg:String(60+n),sets:'12x3',rpe:'8'},{n:'트레드밀 걷기',kg:'',sets:'15분',rpe:'6'}],sleep:'7시간',water:'2L',cond:'좋음',points:['엉덩이를 끝까지 조이고 1초 멈추기','다음 수업 전까지 하루 30분 걷기']});
+ const cp=(date,o)=>({id:uid8(),date,segLA:'표준',segRA:'표준',segTR:'표준',segLL:'표준',segRL:'표준',...o});
+ A.comps=[cp(addDays(t,-21),{weight:'67.6',smm:'28.7',fat:'15.6',bf:'23.1',bmr:'1490',visc:'8',waist:'83',segLL:'표준 이하',segRL:'표준 이하'}),cp(addDays(t,-7),{weight:'67.0',smm:'28.9',fat:'14.9',bf:'22.2',bmr:'1497',visc:'7',waist:'82',segLL:'표준 이하'})];
+ B.comps=[cp(addDays(t,-56),{weight:'58.0',smm:'20.3',fat:'17.3',bf:'29.8',bmr:'1266',visc:'6',waist:'78',segLA:'표준 이하',segRA:'표준 이하'}),cp(addDays(t,-42),{weight:'57.7',smm:'20.4',fat:'16.9',bf:'29.3',bmr:'1270',visc:'6',waist:'77',segLA:'표준 이하'}),cp(addDays(t,-28),{weight:'57.4',smm:'20.7',fat:'16.3',bf:'28.4',bmr:'1279',visc:'5',waist:'76'}),cp(addDays(t,-14),{weight:'57.1',smm:'20.8',fat:'15.9',bf:'27.8',bmr:'1283',visc:'5',waist:'76'})];
+ members.push(A,B);logs[A.id]=la;logs[B.id]=lb;
+ await putMember(A);await putMember(B);for(const l of la)await putLog(A.id,l);for(const l of lb)await putLog(B.id,l);
+ cur=A.id;view='log';resetDrafts();render();toast('샘플 회원 두 명을 만들었어요');
+}
+
+/* ---------- events ---------- */
+async function restoreMember(id){const x=archived.find(a=>a.id===id);if(!x)return;delete x.archived;delete x.archivedAt;x._restore=true;await putMember(x);archived=archived.filter(a=>a.id!==id);members.push(x);cur=x.id;await loadLogs(x.id);view=x.evals&&x.evals.length?(L().length?'log':'plan'):'eval';resetDrafts();render();toast(x.name+' 회원을 복원했어요')}
+async function selectMember(id){cur=id;try{localStorage.setItem('bs-pro-cur',id)}catch(e){};await loadLogs(id);const m=M();view=L().length?'log':(m.evals&&m.evals.length?'plan':'eval');resetDrafts();render()}
+document.addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.id==='msel'){selectMember(t.value);return}
+ if(view==='eval'&&draft){
+  if(t.dataset.k){draft.inp[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;updEval();return}
+  const m=M();
+  if(t.id==='mGender'){m.gender=t.value;await putMember(m);updEval();return}
+ }
+ if(view==='comp'&&compDraft&&t.dataset.cp){compDraft.c[t.dataset.cp]=t.value;if(t.dataset.cp==='date')vComp();else updComp();return}
+ if(view==='log'&&logDraft){
+  if(t.dataset.c){logDraft[t.dataset.c]=t.value;return}
+  if(t.id==='lDate'){logDraft.date=t.value;return}
+ }
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(view==='eval'&&draft){
+  if(t.dataset.k&&t.type!=='checkbox'&&t.tagName==='INPUT'){draft.inp[t.dataset.k]=t.value;updEval();return}
+  const m=M();
+  if(t.id==='mAge'){m.age=t.value;updEval();return}
+  if(t.id==='mH'){m.height=t.value;updEval();return}
+ }
+ if(view==='comp'&&compDraft&&t.dataset.cp){compDraft.c[t.dataset.cp]=t.value;updComp();return}
+ if(view==='log'&&logDraft){
+  if(t.dataset.r!==undefined){const r=logDraft.rows[+t.dataset.r];const f=t.dataset.f;if(f==='reps'||f==='setn'){const tr=t.closest('tr');r.sets=joinSets(tr.querySelector('[data-f="reps"]').value,tr.querySelector('[data-f="setn"]').value);if(tr.querySelector('.warn')&&!setRepProblem(r.sets))tr.querySelectorAll('.warn').forEach(x=>x.classList.remove('warn'))}else r[f]=t.value;return}
+  if(t.dataset.kp!==undefined){logDraft.points[+t.dataset.kp]=t.value;return}
+  if(t.dataset.c){logDraft[t.dataset.c]=t.value;return}
+ }
+});
+document.addEventListener('focusout',async e=>{const t=e.target;if(t.id==='mAge'||t.id==='mH'){const m=M();if(m)await putMember(m)}});
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='mForm')return;e.preventDefault();
+ const name=$('#fName').value.trim();
+ settings.trainer=$('#fTr').value.trim();putSettings();
+ if(!name){closeModal();render();return}
+ const back=archived.find(a=>a.name===name);if(back){closeModal();await restoreMember(back.id);return}
+ if(members.some(x=>x.name===name)){toast('이미 있는 이름이에요');return}
+ const m={_new:true,id:name,kind:'member',name,gender:$('#fG').value,age:$('#fA').value,height:$('#fH').value,total:$('#fT').value||40,createdAt:new Date().toISOString(),evals:[]};
+ members.push(m);logs[m.id]=[];await putMember(m);closeModal();cur=m.id;view='eval';resetDrafts();render();toast(name+' 회원을 등록했어요');
+});
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,[data-go]');if(!t)return;
+ const m=M();
+ if(t.id==='addM'||t.id==='addM2'){memberModal();return}
+ if(t.id==='seedBtn'){seed();return}
+ if(t.id==='lockBtn'){try{localStorage.removeItem('bs-pro-pin')}catch(x){}PIN='';members=[];archived=[];logs={};cur=null;$('#main').innerHTML='';pinGate('잠갔어요');return}
+ if(t.id==='closeM'){closeModal();return}
+ if(t.id==='askDel'){const x=M();confirmModal('회원 보관',esc(x.name)+' 회원을 보관할까요? 평가와 일지는 그대로 남고 목록에서만 숨겨져요. 언제든 복원할 수 있어요.','보관',async()=>{x.archived=true;x.archivedAt=today();await putMember(x);members=members.filter(y=>y.id!==x.id);archived.push(x);delete logs[x.id];cur=members.length?members[members.length-1].id:null;if(cur)await loadLogs(cur);const n=M();view=n&&n.evals&&n.evals.length?(L().length?'log':'plan'):'eval';resetDrafts();render();toast(x.name+' 회원을 보관했어요')},'#475467');return}
+ if(t.dataset.restore){closeModal();await restoreMember(t.dataset.restore);return}
+ if(t.classList.contains('step')&&!t.disabled){view=t.dataset.v;if(view==='log')logDraft=null;if(view==='comp')compDraft=null;if(view==='eval'){draft=null;evSel=m.evals?m.evals.length-1:-1}if(view==='plan')evSel=m.evals?m.evals.length-1:-1;render();window.scrollTo(0,0);return}
+ if(t.dataset.go){view=t.dataset.go;if(view==='log')logDraft=null;if(view==='comp')compDraft=null;render();window.scrollTo(0,0);return}
+ if(!m)return;
+ // eval
+ if(t.dataset.ev!==undefined){const k=+t.dataset.ev;evSel=k;if(k<0){const le=lastEval(m);draft={inp:le?{...le.inp,date:today()}:blankInp(),idx:-1}}else draft=null;render();return}
+ if(t.id==='saveEval'){const i=draft.inp,res=analyze(i,m);if(!res.ready){toast('필수 항목(체중, 체지방률, 1RM 기록, 푸시업, 스텝 회복심박)을 입력해 주세요');return}
+  const ev={id:draft.idx>=0?m.evals[draft.idx].id:uid8(),date:i.date||today(),atNo:draft.idx>=0?m.evals[draft.idx].atNo:Math.max(0,nextNo()-1),inp:{...i},res,plan:planFor(i,m,res)};
+  m.evals=m.evals||[];if(draft.idx>=0)m.evals[draft.idx]=ev;else m.evals.push(ev);
+  m.evals.sort((a,b)=>a.date.localeCompare(b.date));
+  await putMember(m);evSel=m.evals.indexOf(ev);draft=null;view='plan';render();window.scrollTo(0,0);toast('평가를 저장하고 운동처방을 만들었어요');return}
+ if(t.id==='delEval'){const k=draft.idx;confirmModal('측정 삭제',fmtD(m.evals[k].date)+' 측정 기록을 지울까요?','삭제',async()=>{m.evals.splice(k,1);await putMember(m);evSel=m.evals.length-1;draft=null;render();toast('측정을 삭제했어요')});return}
+ if(t.dataset.pev!==undefined){evSel=+t.dataset.pev;render();return}
+ if(t.id==='shareConsult'){openShare('consult');return}
+ if(t.id==='shareReport'){openShare('report');return}
+ if(t.id==='goNewEval'){view='eval';const le=lastEval(m);evSel=-1;draft={inp:le?{...le.inp,date:today()}:blankInp(),idx:-1};render();window.scrollTo(0,0);return}
+ if(t.id==='shareChange'){openShare('change');return}
+ // comp
+ if(t.dataset.cps!==undefined){const id=t.dataset.cps;if(!id)compDraft=null;else{const x=compsOf(m).find(y=>y.id===id);compDraft={c:{...x},isNew:false}}render();return}
+ if(t.id==='saveComp'){const c={...compDraft.c};delete c.src;if(!num(c.weight)||!num(c.bf)){toast('체중과 체지방률은 꼭 넣어 주세요');return}
+  m.comps=m.comps||[];const k=m.comps.findIndex(x=>x.id===c.id);if(k>=0)m.comps[k]=c;else m.comps.push(c);m.comps.sort((a,b)=>a.date.localeCompare(b.date));
+  await putMember(m);const wasNew=compDraft.isNew;compDraft={c:{...c},isNew:false};render();toast(wasNew?'저장했어요. 다음 2주 목표를 새로 잡았어요':'검사를 수정했어요');return}
+ if(t.id==='delComp'){const c=compDraft.c;confirmModal('검사 삭제',fmtD(c.date)+' 체성분 검사를 지울까요?','삭제',async()=>{m.comps=(m.comps||[]).filter(x=>x.id!==c.id);await putMember(m);compDraft=null;render();toast('검사를 삭제했어요')});return}
+ if(t.id==='shareComp'){openShare('comp');return}
+ // log
+ if(t.dataset.part){const p=t.dataset.part,a=logDraft.parts;const k=a.indexOf(p);if(k>=0)a.splice(k,1);else a.push(p);t.classList.toggle('on');t.setAttribute('aria-pressed',k<0);return}
+ if(t.dataset.rpeopen!==undefined){const open=t.parentElement.querySelector('.rpem');closeRpe();if(!open)t.insertAdjacentHTML('afterend',rpeMenu(+t.dataset.rpeopen));return}
+ if(t.dataset.rpe!==undefined){const k=+t.dataset.rr,r=logDraft.rows[k];r.rpe=t.dataset.rpe;const td=t.closest('td');td.innerHTML=rpeHtml(r,k,lastEval(m));checkOver();td.querySelector('.rpe1').focus();return}
+ if(t.id==='addRow'){logDraft.rows.push({n:'',kg:'',sets:'',rpe:''});$('#rows').insertAdjacentHTML('beforeend',rowHtml(logDraft.rows[logDraft.rows.length-1],logDraft.rows.length-1,lastEval(m)));$('#rows tr:last-child input').focus();return}
+ if(t.dataset.delr!==undefined){logDraft.rows.splice(+t.dataset.delr,1);$('#rows').innerHTML=logDraft.rows.map((r,k)=>rowHtml(r,k,lastEval(m))).join('');checkOver();return}
+ if(t.id==='addKp'){logDraft.points.push('');$('#kps').innerHTML=logDraft.points.map(kpHtml).join('');$('#kps .kpi:last-child input').focus();return}
+ if(t.dataset.delk!==undefined){logDraft.points.splice(+t.dataset.delk,1);$('#kps').innerHTML=logDraft.points.map(kpHtml).join('');return}
+ if(t.dataset.ph!==undefined){const p=settings.phrases[+t.dataset.ph];const k=logDraft.points.findIndex(x=>!x);if(k>=0)logDraft.points[k]=p;else logDraft.points.push(p);$('#kps').innerHTML=logDraft.points.map(kpHtml).join('');return}
+ if(t.dataset.star!==undefined){const p=(logDraft.points[+t.dataset.star]||'').trim();if(!p){toast('먼저 문장을 적어 주세요');return}if(settings.phrases.includes(p)){toast('이미 저장된 문장이에요');return}settings.phrases.push(p);await putSettings();render();toast('문장 모음에 저장했어요');return}
+ if(t.dataset.log){const x=L().find(y=>y.id===t.dataset.log);logDraft=JSON.parse(JSON.stringify(x));render();return}
+ if(t.id==='newLog'){logDraft=null;render();return}
+ if((t.id==='saveLog'||t.id==='shareLog')&&!t.dataset.force){const bad=markSetReps();if(bad.length){const id=t.id;confirmModal('세트/반복 확인',bad.join('<br>')+'<br><br>주황색 칸을 고칠까요? 정말 기록을 못 했다면 그대로 저장해도 돼요.','그대로 저장',async()=>{const b=$('#'+id);if(b){b.dataset.force='1';b.click()}},'#f79009');const c=$('#closeM');if(c)c.textContent='고치러 가기';return}}
+ if(t.id==='saveLog'||t.id==='shareLog'){delete t.dataset.force;
+  const d=logDraft;const isNew=d.isNew;delete d.isNew;d.rows=d.rows.filter(r=>r.n||r.kg||r.sets);if(!d.rows.length)d.rows.push({n:'',kg:'',sets:'',rpe:''});d.points=d.points.filter(Boolean);d.savedAt=new Date().toISOString();
+  logs[cur]=logs[cur]||[];const k=logs[cur].findIndex(x=>x.id===d.id);if(k>=0)logs[cur][k]=JSON.parse(JSON.stringify(d));else logs[cur].push(JSON.parse(JSON.stringify(d)));logs[cur].sort((a,b)=>a.no-b.no);
+  await putLog(cur,d);
+  if(!d.points.length)d.points.push('');
+  render();
+  if(t.id==='shareLog')openShare('log');else toast(d.no+'회차 일지를 '+(isNew?'저장':'수정')+'했어요');return}
+ if(t.id==='delLog'){const d=logDraft;confirmModal('일지 삭제',d.no+'회차 일지를 지울까요?','삭제',async()=>{logs[cur]=L().filter(x=>x.id!==d.id);await dropLog(cur,d.id);logDraft=null;render();toast('일지를 삭제했어요')});return}
+ // share
+ if(t.id==='saveImg'){saveImage();return}
+ if(t.id==='copyTxt'){try{await navigator.clipboard.writeText(cardText(shareCtx));toast('글을 복사했어요. 카톡에 붙여넣으세요')}catch(err){toast('복사하지 못했어요')}return}
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.rpew'))closeRpe()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRpe();if(e.key==='Escape'&&!$('#modal').classList.contains('hide'))closeModal()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+boot();
+}
+</script>
+</body>
+</html>
