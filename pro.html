@@ -26,6 +26,10 @@ h1,h2,h3{margin:0}
 .rpem button:hover,.rpem button.on{background:#f2f4f3}
 .rpem button.on b::after{content:' ✓';color:var(--mint)}
 .rpem .clr{font-size:13px;color:var(--sub);align-items:center}
+.hist .newchip{background:var(--mint);border-color:var(--mint);color:#062;font-weight:800}
+.hist .newchip.on{background:#062;border-color:#062;color:#fff}
+.prevbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#eefaf6;border:1px solid #bfeee0;border-radius:12px;padding:10px 14px;margin:-6px 0 14px;font-size:14px;color:#0b5c48}
+.prevbar .btn{height:38px;white-space:nowrap}
 #pinGate{position:fixed;inset:0;z-index:100;background:#0f0f0f;display:flex;align-items:center;justify-content:center;padding:20px}
 .pinbox{width:min(380px,100%);background:#fff;border-radius:20px;padding:28px 24px;display:flex;flex-direction:column;gap:12px;text-align:center}
 .pinbox .logo{width:44px;height:44px;border-radius:12px;background:var(--mint);color:#062;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto}
@@ -44,6 +48,14 @@ input.warn{outline:2px solid #f79009;outline-offset:-2px;background:#fffaeb}
 .mbox{background:var(--dark2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .mbox label{font-size:12px;color:#a3a3a3}
 .mrow{display:flex;gap:6px}
+.msearch{position:relative;margin-bottom:8px}
+#mq{width:100%;height:44px;border-radius:10px;border:1px solid #3a3a3a;background:#1b1b1b;color:#fff;padding:0 12px;font-size:16px}
+#mq::placeholder{color:#8a8a8a}
+.mlist{position:absolute;left:0;right:0;top:48px;z-index:60;background:#fff;color:#111;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.35);max-height:360px;overflow:auto;padding:6px}
+.mlist button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:11px 12px;border:0;background:none;font-size:16px;font-weight:600;border-radius:8px;color:#111}
+.mlist button span{font-size:12px;color:#888;font-weight:500}
+.mlist button:hover,.mlist button.on{background:#e8f8f3}
+.mlist .none{padding:12px;color:#888;font-size:14px}
 .msel{flex:1;height:44px;border-radius:10px;border:1px solid #3a3a3a;background:#121212;color:#fff;padding:0 10px;font-size:16px;font-weight:700}
 .ibtn{width:44px;height:44px;border-radius:10px;border:1px solid #3a3a3a;background:transparent;color:#fff;font-size:20px;flex:none}
 .mmeta{font-size:13px;color:#a3a3a3}
@@ -107,6 +119,7 @@ input.warn{outline:2px solid #f79009;outline-offset:-2px;background:#fffaeb}
     <div class="brand"><span class="logo">B</span>BODY SPECTRUM</div>
     <div class="mbox">
       <label for="msel">회원</label>
+      <div class="msearch"><input id="mq" type="search" placeholder="🔍 이름·초성 검색" autocomplete="off" aria-label="회원 검색"><div id="mlist" class="mlist hide" role="listbox"></div></div>
       <div class="mrow"><select id="msel" class="msel"></select><button class="ibtn" id="addM" aria-label="새 회원 등록">＋</button></div>
       <div class="mmeta" id="mmeta"></div>
       <div class="pbar"><i id="mbar" style="width:0%"></i></div>
@@ -1777,6 +1790,14 @@ function resetDrafts(){
 }
 
 /* ---------- sidebar ---------- */
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+function cho(s){return [...String(s)].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('')}
+function findMembers(q){q=String(q||'').replace(/\s/g,'');const all=[...members].sort((a,b)=>a.name.localeCompare(b.name,'ko'));if(!q)return all;return all.filter(m=>m.name.replace(/\s/g,'').includes(q)||cho(m.name.replace(/\s/g,'')).includes(q))}
+let mPick=0;
+function renderMList(){const q=$('#mq').value,box=$('#mlist'),list=findMembers(q);if(mPick>=list.length)mPick=0;
+ box.innerHTML=list.length?list.map((m,i)=>`<button type="button" role="option" class="${i===mPick?'on':''}" data-pick="${esc(m.id)}">${esc(m.name)}<span>${m.id===cur?'지금 보는 회원':''}</span></button>`).join(''):'<div class="none">찾는 회원이 없어요</div>';
+ box.classList.remove('hide')}
+function closeMList(){const b=$('#mlist');if(b)b.classList.add('hide');mPick=0}
 function renderSide(){
  const sel=$('#msel');
  sel.innerHTML=members.length?members.map(m=>`<option value="${esc(m.id)}"${m.id===cur?' selected':''}>${esc(m.name)}</option>`).join(''):'<option>회원 없음</option>';
@@ -1892,7 +1913,7 @@ function vPlan(){
 /* --- STEP 3: 회원일지 --- */
 const PARTS=['하체','등','가슴','어깨','팔','코어','유산소','전신'];
 const EXN=['레그프레스','바벨 백 스쿼트','루마니안 데드리프트','불가리안 스플릿 스쿼트','바벨 힙 쓰러스트','레그컬','레그 익스텐션','데드리프트','렛 풀다운','시티드 케이블 로우','바벨 벤트오버 로우','원암 덤벨 로우','풀업','바벨 플랫 벤치프레스','덤벨 플랫 벤치프레스','덤벨 플라이','펙덱 플라이 머신','케이블 크로스오버','덤벨 숄더 프레스','덤벨 래터럴 레이즈','페이스 풀','바벨 컬','해머 컬','케이블 푸시다운','케이블 크런치','행잉 레그 레이즈','사이클 인터벌','트레드밀 걷기'];
-function blankLog(){const l=L();const last=l[l.length-1];return {id:uid8(),no:nextNo(),date:today(),parts:last?[...last.parts]:[],rows:last?last.rows.map(r=>({n:r.n,kg:r.kg,sets:r.sets,rpe:''})):[{n:'',kg:'',sets:'',rpe:''},{n:'',kg:'',sets:'',rpe:''},{n:'',kg:'',sets:'',rpe:''}],sleep:'',water:'',cond:'보통',points:['','',''],isNew:true}}
+function blankLog(){const l=L();const last=l[l.length-1];return {id:uid8(),no:nextNo(),date:today(),parts:last?[...last.parts]:[],rows:last?last.rows.map(r=>({n:r.n,kg:'',sets:'',rpe:'',_pk:r.kg||'',_ps:r.sets||''})):[{n:'',kg:'',sets:'',rpe:''},{n:'',kg:'',sets:'',rpe:''},{n:'',kg:'',sets:'',rpe:''}],sleep:'',water:'',cond:'보통',points:['','',''],isNew:true}}
 function vLog(){
  const m=M(),ev=lastEval(m),l=L();
  if(!logDraft)logDraft=blankLog();
@@ -1903,7 +1924,8 @@ function vLog(){
   <div class="acts"><label class="field" style="flex-direction:row;align-items:center;gap:8px">날짜<input type="date" id="lDate" value="${esc(d.date)}" style="width:170px"></label>${d.isNew?'':'<button class="btn" id="newLog">＋ 새 일지</button>'}</div></div>
  ${(()=>{const cs=compsOf(m),lc=cs[cs.length-1];const out=[];if(lc&&diffD(lc.date,today())>=COMP_EVERY-1)out.push(`<button class="btn sm mint" data-go="comp">체성분 검사일이에요 (마지막 ${shortD(lc.date)})</button>`);if(ev&&diffD(ev.date,today())>=EVAL_EVERY-1)out.push(`<button class="btn sm" id="goNewEval">한 달 체력평가 할 때예요</button>`);return out.length?`<div class="acts">${out.join('')}</div>`:''})()}
  <div class="strip"><span class="k">플랜 기준</span>${ev?`<span>강도 <b>${rpeWord(ev.res.rpeMax)}</b></span><span>우선순위 <b>${esc(ev.res.pr)}</b></span>`:'<span>체력평가를 하면 기준이 표시돼요</span>'}${last&&last.rows[0]&&last.rows[0].n?`<span class="m">지난 수업(${last.no}회차): ${esc(last.rows[0].n)} ${esc(last.rows[0].kg)}${last.rows[0].kg?'kg':''} ${esc(fmtSets(last.rows[0].sets))}</span>`:''}</div>
- ${l.length?`<div class="hist" aria-label="지난 일지">${l.map(x=>`<button class="chip${x.id===d.id?' on':''}" data-log="${esc(x.id)}">${x.no}회차 · ${shortD(x.date)}</button>`).join('')}</div>`:''}
+ ${l.length?`<div class="hist" aria-label="일지 목록"><button class="chip newchip${d.isNew?' on':''}" id="newLog2">＋ 새 일지${d.isNew?' (작성 중)':''}</button>${[...l].reverse().map(x=>`<button class="chip${x.id===d.id?' on':''}" data-log="${esc(x.id)}">${x.no}회차 · ${shortD(x.date)}</button>`).join('')}</div>`:''}
+ ${d.isNew&&d.rows.some(r=>r._pk||r._ps)?`<div class="prevbar"><span>지난 수업 운동을 불러왔어요. 흐린 숫자가 지난번 기록이에요.</span><button class="btn" id="fillPrev">지난번과 똑같이 채우기</button></div>`:''}
  <div class="lgg">
   <section class="card" style="display:flex;flex-direction:column;gap:14px">
    <div class="chips" role="group" aria-label="운동 부위">${PARTS.map(p=>`<button class="chip${d.parts.includes(p)?' on':''}" data-part="${p}" aria-pressed="${d.parts.includes(p)}">${p}</button>`).join('')}</div>
@@ -1938,7 +1960,7 @@ const RPED={'6':'3개 이상 더 가능','8':'1~2개 더 가능','10':'더 못 �
 function rpeHtml(r,k,ev){const cur=rpeBucket(r.rpe);const w=(RPEB.find(x=>x[1]===cur)||[''])[0];return `<div class="rpew"><button type="button" class="rpe1${cur?' on':''}${cur&&rpeOver(cur,ev)?' over':''}" data-rpeopen="${k}" aria-haspopup="true" aria-label="강도 선택">${w||'선택'}</button></div>`}
 function rpeMenu(k){const r=logDraft.rows[k];const cur=rpeBucket(r.rpe);return `<div class="rpem" role="menu">${RPEB.map(([t,v])=>`<button type="button" role="menuitemradio" aria-checked="${cur===v}" class="${cur===v?'on':''}" data-rpe="${v}" data-rr="${k}"><b>${t}</b><span>${RPED[v]}</span></button>`).join('')}${cur?`<button type="button" class="clr" data-rpe="" data-rr="${k}">지우기</button>`:''}</div>`}
 function closeRpe(){document.querySelectorAll('.rpem').forEach(x=>x.remove())}
-function rowHtml(r,k,ev){const ss=splitSets(r.sets);return `<tr><td class="nm"><input list="exl" data-r="${k}" data-f="n" value="${esc(r.n)}" aria-label="운동 이름"></td><td><input inputmode="decimal" data-r="${k}" data-f="kg" value="${esc(r.kg)}" placeholder="20" aria-label="무게"></td><td><input data-r="${k}" data-f="reps" value="${esc(ss.reps)}" placeholder="15" aria-label="횟수"></td><td><input inputmode="numeric" data-r="${k}" data-f="setn" value="${esc(ss.n)}" placeholder="3" aria-label="세트"></td><td>${rpeHtml(r,k,ev)}</td><td><button class="del" data-delr="${k}" aria-label="이 운동 삭제">×</button></td></tr>`}
+function rowHtml(r,k,ev){const ss=splitSets(r.sets);return `<tr><td class="nm"><input list="exl" data-r="${k}" data-f="n" value="${esc(r.n)}" aria-label="운동 이름"></td><td><input inputmode="decimal" data-r="${k}" data-f="kg" value="${esc(r.kg)}" placeholder="${esc(r._pk||'무게')}" aria-label="무게"></td><td><input data-r="${k}" data-f="reps" value="${esc(ss.reps)}" placeholder="${esc(splitSets(r._ps).reps||'횟수')}" aria-label="횟수"></td><td><input inputmode="numeric" data-r="${k}" data-f="setn" value="${esc(ss.n)}" placeholder="${esc(splitSets(r._ps).n||'세트')}" aria-label="세트"></td><td>${rpeHtml(r,k,ev)}</td><td><button class="del" data-delr="${k}" aria-label="이 운동 삭제">×</button></td></tr>`}
 function kpHtml(p,k){return `<div class="kpi"><span class="n">${k+1}</span><input data-kp="${k}" value="${esc(p)}" placeholder="오늘 꼭 기억할 점"><button class="del" data-star="${k}" aria-label="문장 모음에 저장">☆</button><button class="del" data-delk="${k}" aria-label="키포인트 삭제">×</button></div>`}
 function setRepProblem(t){const v=(t||'').replace(/\s/g,'').replace(/[×X*]/g,'x');if(!v)return '';if(/x$/.test(v))return '세트 수가 빠졌어요';if(/,$/.test(v))return '쉼표 뒤가 비었어요';if(/,,/.test(v))return '쉼표가 두 번 있어요';if(/xx/.test(v))return 'x가 두 번 있어요';return ''}
 function markSetReps(){const out=[];document.querySelectorAll('#rows input[data-f="reps"]').forEach(i=>{const r=logDraft.rows[+i.dataset.r];const tr=i.closest('tr'),sn=tr.querySelector('[data-f="setn"]');let why=r&&r.n?setRepProblem(r.sets):'';if(!why&&r&&r.n&&sn.value.trim()&&!i.value.trim())why='횟수가 비었어요';i.classList.toggle('warn',!!why);sn.classList.toggle('warn',!!why&&/세트/.test(why));if(why)out.push(esc(r.n)+' “'+esc(r.sets||'')+'” → '+why)});return out}
@@ -2078,29 +2100,36 @@ function openShare(kind){
  const md=$('#modal');md.className='modal shareM';
  md.innerHTML=`<div class="mcard"><h2>${kind==='log'?'회원에게 보낼 일지':kind==='consult'?'회원용 요약 리포트':kind==='report'?'회원용 전체 리포트 (운동처방 포함)':kind==='comp'?'회원용 체성분 결과':'회원용 변화 리포트'}</h2>
  <div class="shot" id="shot">${html}</div>
- <p class="hint">이미지를 저장하면 공유 창에서 카카오톡을 골라 회원에게 바로 보낼 수 있어요. 공유 창이 없는 환경에서는 사진첩에 저장한 뒤 카톡에서 보내주세요.</p>
- <div class="acts"><button class="btn mint" id="saveImg" style="flex:1">이미지 저장 · 공유</button><button class="btn" id="copyTxt" style="flex:1">글로 복사</button></div>
- <button class="btn" id="closeM">닫기</button></div>`;
+ <p class="hint">버튼을 누르면 공유 창이 열려요. 카카오톡 → 회원을 고르면 바로 보내져요. 공유 창이 안 뜨는 기기에서는 이미지가 저장되니 카톡에서 사진으로 보내주세요.</p>
+ <div class="acts"><button class="btn mint" id="saveImg" style="flex:1" disabled>이미지 준비 중…</button><button class="btn" id="copyTxt" style="flex:1">글로 보내기</button></div>
+  <button class="btn" id="closeM">닫기</button></div>`;
+ prepShare();
 }
-async function saveImage(){
- const shot=$('#shot');if(!window.html2canvas){toast('이미지 도구를 불러오지 못했어요. 글로 복사를 써 주세요');return}
- const btn=$('#saveImg');btn.disabled=true;btn.textContent='이미지 만드는 중…';
- try{
-  shot.classList.add('cap');
-  const cv=await html2canvas(shot,{scale:2,backgroundColor:'#ffffff',useCORS:true});
-  shot.classList.remove('cap');
-  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-  const m=M();const name=(m.name+'_'+(shareCtx==='log'?logDraft.no+'회차_일지':shareCtx==='consult'?'체력평가_요약':shareCtx==='report'?'체력평가_전체리포트':shareCtx==='comp'?'체성분_'+compDraft.c.date:'변화_리포트')+'.png').replace(/[^\p{L}\p{N}_. -]/gu,'');
-  const dl=window.claude&&claude.use?await claude.use('downloads'):null;
-  if(!dl){toast('여기서는 파일 저장을 쓸 수 없어요. 화면을 캡처하거나 글로 복사해 주세요');return}
-  await dl.save({filename:name,data:blob});
-  toast('이미지를 저장했어요');
- }catch(e){shot.classList.remove('cap');if(e&&e.code==='declined')toast('저장을 취소했어요');else toast('이미지를 저장하지 못했어요')}
- finally{btn.disabled=false;btn.textContent='이미지 저장 · 공유'}
-}
+let shareBlob=null,shareFor=null;
+function shareName(){const m=M();return (m.name+'_'+(shareCtx==='log'?logDraft.no+'회차_일지':shareCtx==='consult'?'체력평가_요약':shareCtx==='report'?'체력평가_전체리포트':shareCtx==='comp'?'체성분_'+compDraft.c.date:'변화_리포트')+'.png').replace(/[^\p{L}\p{N}_. -]/gu,'')}
+async function prepShare(){shareBlob=null;const tok=shareFor={};const shot=$('#shot'),btn=$('#saveImg');
+ const done=(txt,ok)=>{if(shareFor!==tok||!btn)return;btn.disabled=!ok;btn.textContent=txt};
+ if(!shot)return;if(!window.html2canvas){done('이미지 도구를 못 불러왔어요',false);return}
+ try{await new Promise(r=>setTimeout(r,80));if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  shot.classList.add('cap');const cv=await html2canvas(shot,{scale:2,backgroundColor:'#ffffff',useCORS:true});shot.classList.remove('cap');
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(shareFor!==tok)return;shareBlob=blob;
+  const f=new File([blob],shareName(),{type:'image/png'});
+  done(navigator.canShare&&navigator.canShare({files:[f]})?'카카오톡으로 보내기':'이미지 저장',true)}
+ catch(e){shot.classList.remove('cap');console.error(e);done('이미지를 못 만들었어요',false)}}
+async function fallbackSave(blob,name){
+ const dl=window.claude&&claude.use?await claude.use('downloads').catch(()=>null):null;
+ if(dl){try{await dl.save({filename:name,data:blob});toast('이미지를 저장했어요. 카톡에서 사진으로 보내주세요')}catch(e){if(!(e&&e.code==='declined'))toast('이미지를 저장하지 못했어요')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+ toast('이미지를 저장했어요. 카톡에서 사진으로 보내주세요')}
+function saveImage(){
+ if(!shareBlob){toast('이미지를 만드는 중이에요. 잠시 후 다시 눌러 주세요');return}
+ const name=shareName(),file=new File([shareBlob],name,{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({files:[file]}).then(()=>toast('보냈어요')).catch(e=>{if(e&&e.name==='AbortError')return;fallbackSave(shareBlob,name)});return}
+ fallbackSave(shareBlob,name)}
 
 /* ---------- modals ---------- */
-function closeModal(){const md=$('#modal');md.className='modal hide';md.innerHTML='';shareCtx=null}
+function closeModal(){const md=$('#modal');md.className='modal hide';md.innerHTML='';shareCtx=null;shareFor=null;shareBlob=null}
 function memberModal(){
  const md=$('#modal');md.className='modal';
  md.innerHTML=`<form class="mcard" id="mForm"><h2>새 회원 등록</h2>
@@ -2159,6 +2188,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('input',e=>{
  const t=e.target;
+ if(t.id==='mq'){mPick=0;renderMList();return}
  if(view==='eval'&&draft){
   if(t.dataset.k&&t.type!=='checkbox'&&t.tagName==='INPUT'){draft.inp[t.dataset.k]=t.value;updEval();return}
   const m=M();
@@ -2186,6 +2216,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button,[data-go]');if(!t)return;
  const m=M();
+ if(t.dataset.pick){$('#mq').value='';closeMList();$('#mq').blur();await selectMember(t.dataset.pick);return}
  if(t.id==='addM'||t.id==='addM2'){memberModal();return}
  if(t.id==='seedBtn'){seed();return}
  if(t.id==='lockBtn'){try{localStorage.removeItem('bs-pro-pin')}catch(x){}PIN='';members=[];archived=[];logs={};cur=null;$('#main').innerHTML='';pinGate('잠갔어요');return}
@@ -2226,21 +2257,28 @@ document.addEventListener('click',async e=>{
  if(t.dataset.ph!==undefined){const p=settings.phrases[+t.dataset.ph];const k=logDraft.points.findIndex(x=>!x);if(k>=0)logDraft.points[k]=p;else logDraft.points.push(p);$('#kps').innerHTML=logDraft.points.map(kpHtml).join('');return}
  if(t.dataset.star!==undefined){const p=(logDraft.points[+t.dataset.star]||'').trim();if(!p){toast('먼저 문장을 적어 주세요');return}if(settings.phrases.includes(p)){toast('이미 저장된 문장이에요');return}settings.phrases.push(p);await putSettings();render();toast('문장 모음에 저장했어요');return}
  if(t.dataset.log){const x=L().find(y=>y.id===t.dataset.log);logDraft=JSON.parse(JSON.stringify(x));render();return}
- if(t.id==='newLog'){logDraft=null;render();return}
+ if(t.id==='newLog'||t.id==='newLog2'){logDraft=null;render();window.scrollTo(0,0);toast((L().length+1)+'회차 새 일지를 열었어요');return}
+ if(t.id==='fillPrev'){logDraft.rows.forEach(r=>{if(!r.kg&&r._pk)r.kg=r._pk;if(!r.sets&&r._ps)r.sets=r._ps});render();return}
  if((t.id==='saveLog'||t.id==='shareLog')&&!t.dataset.force){const bad=markSetReps();if(bad.length){const id=t.id;confirmModal('세트/반복 확인',bad.join('<br>')+'<br><br>주황색 칸을 고칠까요? 정말 기록을 못 했다면 그대로 저장해도 돼요.','그대로 저장',async()=>{const b=$('#'+id);if(b){b.dataset.force='1';b.click()}},'#f79009');const c=$('#closeM');if(c)c.textContent='고치러 가기';return}}
  if(t.id==='saveLog'||t.id==='shareLog'){delete t.dataset.force;
-  const d=logDraft;const isNew=d.isNew;delete d.isNew;d.rows=d.rows.filter(r=>r.n||r.kg||r.sets);if(!d.rows.length)d.rows.push({n:'',kg:'',sets:'',rpe:''});d.points=d.points.filter(Boolean);d.savedAt=new Date().toISOString();
+  const d=logDraft;const isNew=d.isNew;delete d.isNew;const skip=d.rows.filter(r=>(r._pk!==undefined||r._ps!==undefined)&&!r.kg&&!r.sets&&!r.rpe).length;d.rows=d.rows.filter(r=>(r.n||r.kg||r.sets)&&!((r._pk!==undefined||r._ps!==undefined)&&!r.kg&&!r.sets&&!r.rpe)).map(r=>{const o={...r};delete o._pk;delete o._ps;return o});if(!d.rows.length)d.rows.push({n:'',kg:'',sets:'',rpe:''});d.points=d.points.filter(Boolean);d.savedAt=new Date().toISOString();
   logs[cur]=logs[cur]||[];const k=logs[cur].findIndex(x=>x.id===d.id);if(k>=0)logs[cur][k]=JSON.parse(JSON.stringify(d));else logs[cur].push(JSON.parse(JSON.stringify(d)));logs[cur].sort((a,b)=>a.no-b.no);
   await putLog(cur,d);
   if(!d.points.length)d.points.push('');
   render();
-  if(t.id==='shareLog')openShare('log');else toast(d.no+'회차 일지를 '+(isNew?'저장':'수정')+'했어요');return}
+  if(t.id==='shareLog')openShare('log');else toast(d.no+'회차 일지를 '+(isNew?'저장':'수정')+'했어요'+(skip?' (기록 안 한 운동 '+skip+'개는 뺐어요)':''));return}
  if(t.id==='delLog'){const d=logDraft;confirmModal('일지 삭제',d.no+'회차 일지를 지울까요?','삭제',async()=>{logs[cur]=L().filter(x=>x.id!==d.id);await dropLog(cur,d.id);logDraft=null;render();toast('일지를 삭제했어요')});return}
  // share
  if(t.id==='saveImg'){saveImage();return}
- if(t.id==='copyTxt'){try{await navigator.clipboard.writeText(cardText(shareCtx));toast('글을 복사했어요. 카톡에 붙여넣으세요')}catch(err){toast('복사하지 못했어요')}return}
+ if(t.id==='copyTxt'){const txt=cardText(shareCtx);if(navigator.share&&/iPad|iPhone|Android|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0){navigator.share({text:txt}).catch(async e=>{if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(txt);toast('글을 복사했어요. 카톡에 붙여넣으세요')}catch(x){toast('복사하지 못했어요')}});return}try{await navigator.clipboard.writeText(txt);toast('글을 복사했어요. 카톡에 붙여넣으세요')}catch(err){toast('복사하지 못했어요')}return}
 });
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.rpew'))closeRpe()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.rpew'))closeRpe();if(!e.target.closest('.msearch'))closeMList()});
+document.addEventListener('focusin',e=>{if(e.target.id==='mq')renderMList()});
+document.addEventListener('keydown',e=>{if(e.target.id!=='mq')return;const n=findMembers(e.target.value);
+ if(e.key==='ArrowDown'){e.preventDefault();mPick=Math.min(n.length-1,mPick+1);renderMList()}
+ else if(e.key==='ArrowUp'){e.preventDefault();mPick=Math.max(0,mPick-1);renderMList()}
+ else if(e.key==='Enter'){e.preventDefault();const m=n[mPick];if(m){e.target.value='';closeMList();e.target.blur();selectMember(m.id)}}
+ else if(e.key==='Escape'){closeMList();e.target.blur()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRpe();if(e.key==='Escape'&&!$('#modal').classList.contains('hide'))closeModal()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 
