@@ -119,11 +119,14 @@ input.warn{outline:2px solid #f79009;outline-offset:-2px;background:#fffaeb}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1 1 88px}
 .note{font-size:12px;color:var(--mute)}
+.brandimg{height:22px;width:auto;max-width:100%;display:block}
+.shot .lg2img{height:16px;width:auto;display:block}
+.pinlogo{background:#121212;border-radius:14px;padding:16px 18px;margin-bottom:4px}.pinlogo img{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
 </style>
 
 <div class="app">
   <nav class="side" aria-label="회원과 수업 흐름">
-    <div class="brand"><span class="logo">B</span>BODY SPECTRUM</div>
+    <div class="brand"><img class="brandimg" src="bs-logo.png" alt="BODY SPECTRUM"></div>
     <div class="mbox">
       <label for="msel">회원</label>
       <div class="msearch"><input id="mq" type="search" placeholder="🔍 이름·초성 검색" autocomplete="off" aria-label="회원 검색"><div id="mlist" class="mlist hide" role="listbox"></div></div>
@@ -1739,9 +1742,9 @@ function mapSessions(mid,ss){const now=new Date();let y=now.getFullYear(),nM=nul
  for(let i=0;i<out.length;i++){if(!out[i].date)out[i].date=last||today();last=out[i].date}
  return out}
 async function fetchLogs(mid){const j=await api('pro_logs',{member:mid});logs[mid]=mapSessions(mid,j.sessions||[])}
-function pinGate(msg){let g=$('#pinGate');if(!g){g=document.createElement('div');g.id='pinGate';document.body.appendChild(g)}if(!g.innerHTML)g.innerHTML='<div class="pinbox"><div class="logo">B</div><h1>Body Spectrum Pro</h1><p>연결 중…</p></div>';
+function pinGate(msg){let g=$('#pinGate');if(!g){g=document.createElement('div');g.id='pinGate';document.body.appendChild(g)}if(!g.innerHTML)g.innerHTML='<div class="pinbox"><div class="pinlogo"><img src="bs-logo.png" alt="BODY SPECTRUM"></div><p>연결 중…</p></div>';
  api('pro_status').catch(()=>({hasPin:true})).then(st=>{const make=!st.hasPin;
-  g.innerHTML=`<form class="pinbox" id="pinForm" autocomplete="off"><div class="logo">B</div><h1>Body Spectrum Pro</h1><p>${make?'처음이에요. 이 앱에서 쓸 PIN(숫자 6~8자리)을 만들어 주세요. 회원 기록을 지키는 열쇠예요.':'PIN을 입력해 주세요'}</p>
+  g.innerHTML=`<form class="pinbox" id="pinForm" autocomplete="off"><div class="pinlogo"><img src="bs-logo.png" alt="BODY SPECTRUM"></div><p>${make?'처음이에요. 이 앱에서 쓸 PIN(숫자 6~8자리)을 만들어 주세요. 회원 기록을 지키는 열쇠예요.':'PIN을 입력해 주세요'}</p>
   <input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" aria-label="PIN" required>${make?'<input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN 한 번 더" aria-label="PIN 확인" required>':''}
   <div class="err" id="pinErr">${esc(msg||'')}</div><button class="btn dark big" id="pinGo">${make?'PIN 만들기':'열기'}</button><div class="note">이 기기에는 PIN이 기억돼요. 다른 사람이 쓰는 기기라면 오른쪽 위 🔒로 잠가 주세요.</div></form>`;
   g.dataset.make=make?'1':'';setTimeout(()=>{const i=$('#pin1');if(i)i.focus()},50)})}
@@ -2055,7 +2058,7 @@ function vRecheck(){
 }
 
 /* ---------- share cards ---------- */
-const head=(t,d)=>`<div class="tb"><b><span class="lg2">B</span>BODY SPECTRUM</b><span>${fmtD(d)}</span></div><h3>${t}</h3>`;
+const head=(t,d)=>`<div class="tb"><b><img class="lg2img" src="bs-logo.png" alt="BODY SPECTRUM"></b><span>${fmtD(d)}</span></div><h3>${t}</h3>`;
 const foot=`<div class="ft"><span>담당 트레이너 ${esc(settings.trainer||'')}</span><span>바디스펙트럼 · 강남역 5번 출구</span></div>`;
 function cardLog(){const m=M(),d=logDraft,ev=lastEval(m);const rows=d.rows.filter(r=>r.n);const pts=d.points.filter(Boolean);
  return `<div class="top">${head(esc(m.name)+'님 PT 일지',d.date)}<div style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:#d4d4d4"><span style="padding:3px 8px;border-radius:6px;background:#00d4aa;color:#121212;font-weight:700">${num(m.total)?d.no+' / '+num(m.total)+'회':d.no+'회차'}</span>${esc(d.parts.join(' · '))}</div></div>
